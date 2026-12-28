@@ -6,6 +6,7 @@ import { uid, today, esc, fmtDate, fmtDur, n0, mmss, daysBetween, startOfWeek } 
 import { STROKES, GEAR, POOLS } from './data.js';
 import { openSheet, closeSheet, setSheet, toast, bus } from './ui.js';
 import { openEffort } from './effort.js';
+import { feedback } from './feedback.js';
 
 const clone = x => JSON.parse(JSON.stringify(x));
 export const poolUnit = p => (p === '25y' ? 'yd' : 'm');
@@ -73,30 +74,32 @@ export function startSwim(tpl) {
 // ---------- Live session ----------
 export function activeHtml() {
   const a = state.activeSwim, u = poolUnit(a.pool), t = totals(a);
-  return `<header class="hd"><div class="hd-main"><div class="eyebrow">Pool · ${poolName(a.pool)} · <span id="elapsed" class="mono">${fmtDur((Date.now() - a.start) / 1000)}</span></div><h1>${esc(a.name)}</h1></div>
-    <div class="hd-side"><button class="btn primary" data-act="swim-finish">Finish</button></div></header>
+  return `<header class="hd"><div class="hd-main"><div class="eyebrow">Pool · ${poolName(a.pool)} · <span id="elapsed" class="mono">${fmtDur((Date.now() - a.start) / 1000)}</span></div><h1>${esc(a.name)}</h1></div></header>
   <div class="stats3">
     <div class="stat"><span>${u === 'yd' ? 'Yards' : 'Meters'}</span><b>${n0(t.dist)}</b><small>of ${n0(t.planned)}</small></div>
     <div class="stat"><span>Pace</span><b>${t.pace ? mmss(t.pace) : '–'}</b><small>per 100 ${u}</small></div>
     <div class="stat"><span>Sets</span><b>${t.doneSets}/${a.sets.length}</b></div>
   </div>
   ${a.sets.map((st, i) => setRowHtml(st, i)).join('') || '<p class="empty">Add your first set.</p>'}
-  <div class="row-actions"><button class="btn" data-act="swim-add-set">+ Add set</button>
-    <button class="link danger" data-act="swim-discard">Discard swim</button></div>`;
+  <div class="row-actions"><button class="link danger" data-act="swim-discard">Discard swim</button></div>
+  <div class="dock"><button class="btn" data-act="swim-add-set">+ Set</button>
+    <button class="btn" data-act="poolside-open">Poolside</button>
+    <button class="btn primary" data-act="swim-finish">Finish</button></div>`;
 }
 
 function setRowHtml(st, i) {
   const uw = isUW(st), timed = +st.dist > 0;
-  return `<section class="panel swim-set${st.done ? ' done' : ''}">
+  return `<section class="panel swim-set swipeable${st.done ? ' done' : ''}">
     <div class="ss-hd"><div class="e-name"><b class="ss-title">${esc(setLabel(st))}</b>
       ${st.gear?.length ? `<small>${esc(st.gear.join(' · '))}</small>` : ''}${st.note ? `<small>${esc(st.note)}</small>` : ''}</div>
+      ${!uw && timed && !st.done ? `<button class="btn sm" data-act="poolside-open" data-i="${i}" aria-label="Poolside mode for set ${i + 1}">▶ Pool</button>` : ''}
       <button class="icon-btn sm" data-act="swim-set-menu" data-i="${i}" aria-label="Options for set ${i + 1}">⋯</button></div>
     ${uw ? `<div class="safety-box"><p><b>Underwater safety.</b> Never hyperventilate before going under. Come up as soon as you feel the urge to breathe, and rest fully between reps.</p>
       <label class="check-row"><input type="checkbox" id="sup-${i}" data-change="swim-supervised" data-i="${i}" ${st.supervised ? 'checked' : ''}> A lifeguard or coach is watching me</label></div>` : ''}
     <div class="ss-row">
       ${timed ? `<label class="tfield"><input class="num" id="sa-${i}" type="text" inputmode="decimal" placeholder="0:00" value="${fmtTime(st.avg)}" data-change="swim-avg" data-i="${i}" aria-label="${st.reps > 1 ? 'Average time per rep' : 'Time'}"><span>${st.reps > 1 ? 'avg per rep' : 'time'}</span></label>` : '<span></span>'}
       <span class="mono small faint">${st.lastAvg ? `last time ${fmtTime(st.lastAvg)}` : ''}</span>
-      <button class="check${st.done ? ' on' : ''}" data-act="swim-toggle" data-i="${i}" aria-pressed="${st.done}" aria-label="Set ${i + 1} done" ${uw && !st.supervised && !st.done ? 'disabled' : ''}>✓</button>
+      <button class="check${st.done ? ' on' : ''}" data-act="swim-toggle" data-i="${i}" data-swipe-target aria-pressed="${st.done}" aria-label="Set ${i + 1} done" ${uw && !st.supervised && !st.done ? 'disabled' : ''}>✓</button>
     </div></section>`;
 }
 
@@ -222,7 +225,8 @@ export const actions = {
     if (!st.done && isUW(st) && !st.supervised) return toast('Underwater sets need a lifeguard or coach watching.');
     const inp = document.getElementById(`sa-${el.dataset.i}`);
     if (inp && inp.value) st.avg = parseTime(inp.value);
-    st.done = !st.done; save(); bus.render();
+    st.done = !st.done; if (st.done) feedback('done');
+    save(); bus.render();
   },
   'swim-add-set': () => { formTarget = { where: 'active', index: null }; openSheet(setFormHtml(null)); },
   'swim-set-menu': el => {

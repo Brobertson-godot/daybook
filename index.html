@@ -18,6 +18,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Apply the saved theme before first paint so there is no flash of the default look.
+    try {
+      var s = localStorage.getItem('daybook-skin') || 'logbook';
+      document.documentElement.dataset.skin = s;
+      var f = { field: 'family=Big+Shoulders+Stencil+Display:wght@800&family=Barlow+Semi+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500',
+                deep: 'family=Big+Shoulders+Display:wght@800;900&family=Public+Sans:wght@400;500;600&family=DM+Mono:wght@400;500' }[s];
+      if (f) document.write('<link rel="stylesheet" data-skin-fonts="' + s + '" href="https://fonts.googleapis.com/css2?' + f + '&display=swap">');
+    } catch (e) { document.documentElement.dataset.skin = 'logbook'; }
+  </script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -26,12 +36,14 @@
   <nav class="tabs" id="tabs" aria-label="Main">
     <a href="#today" data-tab="today"><span>Today</span></a>
     <a href="#train" data-tab="train"><span>Train</span></a>
+    <button type="button" class="tab-plus" data-act="quick-open" aria-label="Quick log">+</button>
     <a href="#eat" data-tab="eat"><span>Eat</span></a>
     <a href="#progress" data-tab="progress"><span>Progress</span></a>
   </nav>
   <div id="sheet-root"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="update" role="status" aria-live="polite" hidden></div>
+  <div id="overlay" role="dialog" aria-modal="true" hidden></div>
   <noscript>Daybook needs JavaScript turned on.</noscript>
 </body>
 </html>

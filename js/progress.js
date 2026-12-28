@@ -131,7 +131,7 @@ export const actions = {
     if (!(v > 0)) return toast('Enter your weight first.');
     const t = today(), ex = state.weights.find(w => w.date === t);
     if (ex) ex.w = v; else state.weights.push({ date: t, w: v });
-    save(); bus.render(); toast(`Logged ${fmtW(v)} ${state.settings.unit}`);
+    save(); closeSheet(); bus.render(); toast(`Logged ${fmtW(v)} ${state.settings.unit}`);
   },
   'lift-sel': el => { liftSel = el.value; bus.render(); },
   'open-checkin': openCheckin,

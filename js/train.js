@@ -6,6 +6,7 @@ import { EXERCISES } from './data.js';
 import { openSheet, closeSheet, setSheet, toast, bus } from './ui.js';
 import { startRest, stopRest } from './timer.js';
 import { openEffort } from './effort.js';
+import { feedback } from './feedback.js';
 import { weekHtml } from './plan.js';
 import * as Swim from './swim.js';
 import * as Run from './run.js';
@@ -101,11 +102,11 @@ function histRow(s) {
 
 function activeHtml(a) {
   const u = state.settings.unit;
-  return `<header class="hd"><div class="hd-main"><div class="eyebrow">${fmtDate(a.date)} · <span id="elapsed" class="mono">${fmtDur((Date.now() - a.start) / 1000)}</span></div><h1>${esc(a.name)}</h1></div>
-    <div class="hd-side"><button class="btn primary" data-act="finish-workout">Finish</button></div></header>
+  return `<header class="hd"><div class="hd-main"><div class="eyebrow">${fmtDate(a.date)} · <span id="elapsed" class="mono">${fmtDur((Date.now() - a.start) / 1000)}</span></div><h1>${esc(a.name)}</h1></div></header>
+  <p class="small muted">Swipe a set to the right, or tap ✓, to check it off.</p>
   ${a.exercises.length ? a.exercises.map((ex, i) => exHtml(ex, i, u)).join('') : '<p class="empty">Add your first exercise to get going.</p>'}
-  <div class="row-actions"><button class="btn" data-act="add-exercise">+ Add exercise</button>
-    <button class="link danger" data-act="discard-workout">Discard workout</button></div>`;
+  <div class="row-actions"><button class="link danger" data-act="discard-workout">Discard workout</button></div>
+  <div class="dock"><button class="btn" data-act="add-exercise">+ Exercise</button><button class="btn primary" data-act="finish-workout">Finish</button></div>`;
 }
 
 function exHtml(ex, i, u) {
@@ -120,12 +121,12 @@ function exHtml(ex, i, u) {
     <p class="hint">${hint}</p>
     <div class="sets-grid">
       <div class="sg-hd"><span>Set</span><span>Last time</span><span>${u}</span><span>Reps</span><span></span></div>
-      ${ex.sets.map((s, j) => `<div class="sg-row${s.done ? ' done' : ''}${s.pr ? ' pr' : ''}">
+      ${ex.sets.map((s, j) => `<div class="sg-row swipeable${s.done ? ' done' : ''}${s.pr ? ' pr' : ''}">
         <span class="mono">${j + 1}</span>
         <span class="mono last">${ex.last[j] ? `${fmtW(ex.last[j].w)}×${ex.last[j].r}` : '–'}</span>
         <input class="num" id="w-${i}-${j}" type="number" inputmode="decimal" step="any" value="${fmtW(s.w)}" data-input="set-w" data-ex="${i}" data-set="${j}" aria-label="${esc(ex.name)} set ${j + 1} weight">
         <input class="num" id="r-${i}-${j}" type="number" inputmode="numeric" value="${s.r}" data-input="set-r" data-ex="${i}" data-set="${j}" aria-label="${esc(ex.name)} set ${j + 1} reps">
-        <button class="check${s.done ? ' on' : ''}" data-act="toggle-set" data-ex="${i}" data-set="${j}" aria-pressed="${s.done}" aria-label="Set ${j + 1} done">✓</button>
+        <button class="check${s.done ? ' on' : ''}" data-act="toggle-set" data-ex="${i}" data-set="${j}" data-swipe-target aria-pressed="${s.done}" aria-label="Set ${j + 1} done">✓</button>
       </div>`).join('')}
     </div>
     <div class="ex-actions"><button class="link" data-act="add-set" data-ex="${i}">+ Set</button>
@@ -260,6 +261,7 @@ export const actions = {
       if (s.w === '') s.w = 0;
       if (s.r === '' || s.r == null) s.r = ex.tReps;
       checkPR(ex, s);
+      feedback(s.pr ? 'pr' : 'done');
       startRest(+state.settings.rest || 90);
     }
     save(); bus.render();

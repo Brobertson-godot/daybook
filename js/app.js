@@ -14,12 +14,19 @@ import * as Videos from './videos.js';
 import * as Plan from './plan.js';
 import * as Ift from './ift.js';
 import * as Fitbit from './fitbit.js';
+import * as Quick from './quicklog.js';
+import * as Poolside from './poolside.js';
+import * as Mock from './mock.js';
+import { initSwipe } from './swipe.js';
+import { applySkin } from './skins.js';
+import { state } from './store.js';
 
 const views = { today: Today, train: Train, eat: Eat, progress: Progress, settings: Settings };
 const actions = Object.assign(
   { 'close-sheet': () => closeSheet() },
   Today.actions, Train.actions, Eat.actions, Progress.actions, Settings.actions, Timer.actions,
   Effort.actions, Swim.actions, Run.actions, Videos.actions, Plan.actions, Ift.actions, Fitbit.actions,
+  Quick.actions, Poolside.actions, Mock.actions,
 );
 
 const current = () => { const h = location.hash.slice(1); return views[h] ? h : 'today'; };
@@ -34,8 +41,10 @@ function render() {
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   views[r].after?.();
+  document.body.classList.toggle('has-dock', !!document.querySelector('#view .dock'));
 }
 bus.render = render;
+initSwipe();
 
 function run(name, el, e) {
   const fn = actions[name];
@@ -70,6 +79,7 @@ document.querySelectorAll('#tabs a').forEach(a => a.insertAdjacentHTML('afterbeg
 
 (async () => {
   await load();
+  applySkin(state.settings.skin || 'logbook');
   render();
   document.body.classList.add('ready');
 })();

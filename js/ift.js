@@ -44,7 +44,7 @@ export function panelHtml() {
         <span class="mono ift-val ${s}">${s === 'target' ? `<span class="hl">${show(e, b)}</span>` : show(e, b)}</span></button>`;
     }).join('')}
     <p class="small muted">Best results shown. Minimums differ between sources, so confirm them with your recruiter and edit them here.</p>
-    <div class="row-actions"><button class="btn primary" data-act="ift-log">Log a mock test</button>
+    <div class="row-actions"><button class="btn primary" data-act="mock-open">Start a mock test</button><button class="btn" data-act="ift-log">Enter results</button>
       <button class="btn sm" data-act="ift-date">Test date</button><button class="btn sm" data-act="ift-standards">Edit standards</button></div>
   </section>`;
 }

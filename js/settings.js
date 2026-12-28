@@ -5,15 +5,24 @@ import { targetsFromProfile, weightSeries } from './calc.js';
 import { ACTIVITY, GOALS } from './data.js';
 import { openSheet, closeSheet, setSheet, toast, bus } from './ui.js';
 import { settingsHtml as fitbitSettingsHtml } from './fitbit.js';
+import { SKINS, applySkin } from './skins.js';
+import { feedback } from './feedback.js';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 const REPO_URL = 'https://github.com/Brobertson-godot/daybook';
 
 const goalsHint = g => `Protein, carbs and fat add up to ${n0(g.p * 4 + g.c * 4 + g.f * 9)} kcal.`;
 
 export function render() {
   const s = state.settings, g = state.goals;
+  const skin = s.skin || 'logbook';
   return `<header class="hd"><div><a href="#today" class="link">‹ Today</a><h1>Settings</h1></div></header>
+
+  <section class="panel form">
+    <div class="lbl">Look</div>
+    <div class="skins">${SKINS.map(k => `<button type="button" class="skin" data-act="set-skin" data-s="${k.id}" aria-pressed="${skin === k.id}">
+      <i style="background:${k.bg};border-bottom:6px solid ${k.bar}"></i><b>${k.name}</b><small>${k.desc}</small></button>`).join('')}</div>
+  </section>
 
   <section class="panel">
     <div class="lbl">Daily targets</div>
@@ -38,6 +47,8 @@ export function render() {
     <div class="lbl">Training</div>
     <label class="field"><span>Rest timer (seconds)</span><input class="input" id="set-rest" type="number" inputmode="numeric" min="15" step="15" value="${s.rest}" data-change="set-rest"></label>
     <label class="check-row"><input type="checkbox" id="set-autoprog" data-change="set-autoprog" ${s.autoProg !== false ? 'checked' : ''}> Suggest more weight when I hit every set</label>
+    <label class="check-row"><input type="checkbox" id="set-sound" data-change="set-sound" ${!s.quiet ? 'checked' : ''}> Sounds and vibration</label>
+    <p class="small muted">Clicks when a set is saved, a chime for PRs, and beeps for send-offs and timers. iPhone doesn't let web apps vibrate, so there it's sound only.</p>
   </section>
 
   ${fitbitSettingsHtml()}
@@ -188,6 +199,8 @@ export const actions = {
   'set-unit': el => { setUnit(el.dataset.u); bus.render(); },
   'set-rest': el => { state.settings.rest = Math.max(15, +el.value || 90); save(); },
   'set-autoprog': el => { state.settings.autoProg = el.checked; save(); },
+  'set-sound': el => { state.settings.quiet = !el.checked; save(); if (el.checked) feedback('done'); },
+  'set-skin': el => { state.settings.skin = el.dataset.s; applySkin(el.dataset.s); save(); bus.render(); },
   'set-yt-key': el => { state.settings.ytKey = el.value.trim().replace(/[^\w-]/g, ''); save(); toast(state.settings.ytKey ? 'YouTube key saved. Search is on the Train → Videos tab.' : 'YouTube key removed'); },
   'set-fdc-key': el => { state.settings.fdcKey = el.value.trim().replace(/[^\w-]/g, ''); save(); toast(state.settings.fdcKey ? 'USDA key saved' : 'Using the demo key'); },
   'export': exportBackup,

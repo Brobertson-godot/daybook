@@ -1,7 +1,8 @@
 // Rest timer that floats above the tab bar. Vibrates and beeps when rest is over.
 import { mmss } from './util.js';
+import { feedback, unlockAudio } from './feedback.js';
 
-let end = 0, total = 0, iv = null, hideT = null, ctx = null;
+let end = 0, total = 0, iv = null, hideT = null;
 const el = () => document.getElementById('timer');
 
 export function startRest(sec) {
@@ -35,25 +36,8 @@ export function stopRest() {
   const t = el(); if (t) { t.hidden = true; t.innerHTML = ''; }
 }
 
-function ensureAudio() {
-  try {
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
-  } catch { ctx = null; }
-}
-function buzz() {
-  try { navigator.vibrate?.([250, 120, 250]); } catch { /* not supported */ }
-  if (!ctx) return;
-  [0, 0.28].forEach(d => {
-    const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + d;
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
-    o.connect(g).connect(ctx.destination);
-    o.start(t0); o.stop(t0 + 0.22);
-  });
-}
+const ensureAudio = unlockAudio;
+const buzz = () => feedback('go');
 
 export const actions = {
   'rest-add': () => { end += 15000; total += 15; tick(); },

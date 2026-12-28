@@ -1,10 +1,11 @@
 // Offline support: the app shell is cached; food lookups always go to the network.
-const VERSION = 'daybook-v1.2.0';
+const VERSION = 'daybook-v1.3.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/data.js', 'js/util.js', 'js/calc.js', 'js/ui.js', 'js/timer.js',
   'js/food-api.js', 'js/today.js', 'js/train.js', 'js/eat.js', 'js/progress.js', 'js/settings.js',
   'js/effort.js', 'js/swim.js', 'js/run.js', 'js/videos.js', 'js/plan.js', 'js/ift.js', 'js/fitbit.js',
+  'js/skins.js', 'js/feedback.js', 'js/quicklog.js', 'js/poolside.js', 'js/mock.js', 'js/swipe.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 

@@ -18,6 +18,12 @@ A training and food log that lives on your phone. Ink on graph paper, a yellow h
 - **Runs and the IFT tracker**: log runs and interval sessions, and track mock Initial Fitness Tests (2 × 25 m underwater, 500 m swim, 1.5-mile run, pull-ups, push-ups, sit-ups) against minimums and targets, with a countdown to your test date. Minimums vary between sources, so confirm them with your recruiter and edit them in the app.
 - **Video workouts**: paste YouTube links into your library, tag them, watch inside Daybook and rate the effort; the plan picks from them on video days. With your own free YouTube API key (Settings), you can search YouTube inside the app.
 - **Fitbit import**: Google shut down live Fitbit connections in November 2026, so Daybook reads your Google Takeout Fitbit export (steps, sleep, resting heart rate, workouts including swims). Re-importing skips duplicates.
+- **Three looks** (Settings → Look): Logbook (ink on graph paper, follows light/dark), Field Manual (sand, black stencil, pararescue maroon) and Deep Water (dark pool blue, lane-rope colors).
+- **Quick-log +** in the middle of the tab bar: food, rough estimate, lift, swim, run or weight from any screen.
+- **Poolside mode**: a timed swim set full screen. Tap when you push off and when you touch the wall; with a send-off the next rep starts on the clock. Never used for underwater sets.
+- **Swipe to finish a set**, and a thumb-reach dock with the main buttons during workouts and swims.
+- **Mock IFT test day**: events in order with rest timers, stopwatches, a calisthenics timer with a tap counter, saved to the tracker.
+- **Sounds** for saves, PRs, send-offs and timers, with an off switch (iPhone browsers don't allow vibration).
 - **Progress**: body-weight trend line (smoothed so daily water swings don't mislead you), weekly averages, estimated one-rep max per lift, and a year heatmap.
 - **Weekly check-in**: a summary of the last 7 days and a suggested calorie adjustment based on your goal and weight trend.
 - **Forgiving streak**: planned rest days count, and one missed day doesn't reset you. Two in a row does.

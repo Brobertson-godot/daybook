@@ -12,7 +12,7 @@ function defaults() {
   return {
     version: 2,
     profile: null,                       // stats used for the calorie estimate
-    settings: { unit: 'lb', rest: 90, autoProg: true, lastBackup: null, pool: '25y', ytKey: '', fdcKey: '' },
+    settings: { unit: 'lb', rest: 90, autoProg: true, lastBackup: null, pool: '25y', ytKey: '', fdcKey: '', skin: 'logbook', quiet: false },
     goals: { kcal: 2200, p: 160, c: 220, f: 70 },
     foods: [],                           // custom foods, favorites, cached barcode lookups
     savedMeals: [],
