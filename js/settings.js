@@ -4,8 +4,9 @@ import { today, fmtDate, n0 } from './util.js';
 import { targetsFromProfile, weightSeries } from './calc.js';
 import { ACTIVITY, GOALS } from './data.js';
 import { openSheet, closeSheet, setSheet, toast, bus } from './ui.js';
+import { settingsHtml as fitbitSettingsHtml } from './fitbit.js';
 
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';
 const REPO_URL = 'https://github.com/Brobertson-godot/daybook';
 
 const goalsHint = g => `Protein, carbs and fat add up to ${n0(g.p * 4 + g.c * 4 + g.f * 9)} kcal.`;
@@ -37,6 +38,20 @@ export function render() {
     <div class="lbl">Training</div>
     <label class="field"><span>Rest timer (seconds)</span><input class="input" id="set-rest" type="number" inputmode="numeric" min="15" step="15" value="${s.rest}" data-change="set-rest"></label>
     <label class="check-row"><input type="checkbox" id="set-autoprog" data-change="set-autoprog" ${s.autoProg !== false ? 'checked' : ''}> Suggest more weight when I hit every set</label>
+  </section>
+
+  ${fitbitSettingsHtml()}
+
+  <section class="panel form">
+    <div class="lbl">YouTube search</div>
+    <p class="small">Pasting links works without this. To search YouTube inside Daybook, make a free API key (about 100 searches a day):</p>
+    <ol class="small steps">
+      <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3 in Google Cloud</a>, sign in, create a project if asked, and tap <b>Enable</b>.</li>
+      <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, choose <b>Create credentials → API key</b>.</li>
+      <li>Under the key's restrictions, pick <b>Websites</b> and add <span class="mono">https://brobertson-godot.github.io/*</span>, and limit it to the YouTube Data API v3. That keeps anyone else from using it.</li>
+      <li>Paste the key here.</li>
+    </ol>
+    <label class="field"><span>YouTube API key</span><input class="input" id="set-yt-key" type="text" autocomplete="off" spellcheck="false" placeholder="Not set" value="${s.ytKey || ''}" data-change="set-yt-key"></label>
   </section>
 
   <section class="panel form">
@@ -173,6 +188,7 @@ export const actions = {
   'set-unit': el => { setUnit(el.dataset.u); bus.render(); },
   'set-rest': el => { state.settings.rest = Math.max(15, +el.value || 90); save(); },
   'set-autoprog': el => { state.settings.autoProg = el.checked; save(); },
+  'set-yt-key': el => { state.settings.ytKey = el.value.trim().replace(/[^\w-]/g, ''); save(); toast(state.settings.ytKey ? 'YouTube key saved. Search is on the Train → Videos tab.' : 'YouTube key removed'); },
   'set-fdc-key': el => { state.settings.fdcKey = el.value.trim().replace(/[^\w-]/g, ''); save(); toast(state.settings.fdcKey ? 'USDA key saved' : 'Using the demo key'); },
   'export': exportBackup,
   'import-file': async el => {

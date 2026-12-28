@@ -6,6 +6,9 @@ import { ring, macroBar, toast, bus, ICONS } from './ui.js';
 import { MEALS } from './data.js';
 import { logFood, mealForNow, mealLabel } from './eat.js';
 import { nextTemplate } from './train.js';
+import { todayCardHtml } from './plan.js';
+import { countdownHtml } from './ift.js';
+import { fitbitCardHtml } from './fitbit.js';
 
 let recents = [];
 
@@ -14,7 +17,7 @@ export function render() {
   const done = sessionsOn(t), rest = state.restDays.includes(t);
   const h = new Date().getHours();
   const greet = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  const title = state.active ? state.active.name : done.length ? `${done[0].name} done` : rest ? 'Rest day' : greet;
+  const title = state.active ? state.active.name : state.activeSwim ? state.activeSwim.name : done.length ? `${done[0].name} done` : rest ? 'Rest day' : greet;
   const meal = mealForNow();
   const left = g.kcal - tot.kcal;
   recents = recentFoods(8);
@@ -34,6 +37,7 @@ export function render() {
       <a href="#settings" class="icon-btn" aria-label="Settings">${ICONS.gear}</a>
     </div>
   </header>
+  ${countdownHtml()}
   ${st.atRisk ? `<p class="nudge">Yesterday was a miss, and one miss is fine. Log anything today to keep your ${st.count}-day streak.</p>` : ''}
   ${!state.profile ? `<button class="banner" data-act="open-setup"><b class="serif-i">Start here.</b> Set your calorie and protein targets from your height, weight and goal. Takes a minute.</button>` : ''}
   ${checkinDue() ? `<button class="banner" data-act="open-checkin"><span class="hl">Weekly check-in</span> is ready. See how the week went and whether to adjust anything.</button>` : ''}
@@ -47,6 +51,7 @@ export function render() {
   </section>
 
   ${trainingCard(t, done, rest)}
+  ${fitbitCardHtml()}
 
   <section class="block">
     <div class="lbl">Quick add · ${mealLabel(meal)}</div>
@@ -64,6 +69,12 @@ export function render() {
 }
 
 function trainingCard(t, done, rest) {
+  if (state.activeSwim) {
+    const a = state.activeSwim, n = a.sets.filter(s => s.done).length;
+    return `<section class="panel train-card"><div class="lbl">Swim in progress</div>
+      <div class="tc-row"><div><b>${esc(a.name)}</b><span class="mono small muted">${n} of ${a.sets.length} sets done</span></div>
+      <a class="btn primary" href="#train">Continue</a></div></section>`;
+  }
   if (state.active) {
     const a = state.active;
     const sets = a.exercises.reduce((n, e) => n + e.sets.filter(s => s.done).length, 0);
@@ -72,6 +83,7 @@ function trainingCard(t, done, rest) {
       <div class="tc-row"><div><b>${esc(a.name)}</b><span class="mono small muted">${sets} of ${total} sets done</span></div>
       <a class="btn primary" href="#train">Continue</a></div></section>`;
   }
+  if (state.plan?.some(d => d.length)) return todayCardHtml();
   if (done.length) {
     const s = done[0];
     const sets = s.exercises.reduce((n, e) => n + e.sets.length, 0);

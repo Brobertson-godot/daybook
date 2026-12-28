@@ -81,7 +81,7 @@ export const EXERCISES = [
   ['Legs', 'Hip thrust', 10], ['Legs', 'Calf raise', 10],
   ['Arms', 'Barbell curl', 5], ['Arms', 'Dumbbell curl', 5], ['Arms', 'Hammer curl', 5],
   ['Arms', 'Tricep pushdown', 5], ['Arms', 'Skull crusher', 5], ['Arms', 'Overhead tricep extension', 5],
-  ['Core', 'Plank (seconds)', 0], ['Core', 'Hanging leg raise', 0], ['Core', 'Cable crunch', 5], ['Core', 'Ab wheel', 0],
+  ['Core', 'Sit-up', 0], ['Core', 'Plank (seconds)', 0], ['Core', 'Hanging leg raise', 0], ['Core', 'Cable crunch', 5], ['Core', 'Ab wheel', 0],
 ].map(([group, name, inc]) => ({ group, name, inc }));
 
 export const DEFAULT_TEMPLATES = [
@@ -102,3 +102,79 @@ export const DEFAULT_TEMPLATES = [
     { name: 'Barbell row', sets: 3, reps: 8 }, { name: 'Overhead press', sets: 2, reps: 10 },
     { name: 'Plank (seconds)', sets: 3, reps: 45 }] },
 ];
+
+// ---------- Air Force Pararescue prep ----------
+export const PJ_TEMPLATES = [
+  { id: 'pj-upper-a', name: 'Upper A', items: [
+    { name: 'Pull-up', sets: 4, reps: 8 }, { name: 'Bench press', sets: 3, reps: 8 },
+    { name: 'Barbell row', sets: 3, reps: 8 }, { name: 'Overhead press', sets: 3, reps: 8 },
+    { name: 'Push-up', sets: 3, reps: 20 }] },
+  { id: 'pj-lower', name: 'Lower + core', items: [
+    { name: 'Squat', sets: 4, reps: 6 }, { name: 'Romanian deadlift', sets: 3, reps: 8 },
+    { name: 'Bulgarian split squat', sets: 3, reps: 8 }, { name: 'Calf raise', sets: 3, reps: 15 },
+    { name: 'Sit-up', sets: 3, reps: 25 }, { name: 'Plank (seconds)', sets: 3, reps: 60 }] },
+  { id: 'pj-upper-b', name: 'Upper B (test style)', items: [
+    { name: 'Pull-up', sets: 5, reps: 6 }, { name: 'Push-up', sets: 5, reps: 20 },
+    { name: 'Sit-up', sets: 5, reps: 20 }, { name: 'Dumbbell row', sets: 3, reps: 10 },
+    { name: 'Dumbbell shoulder press', sets: 3, reps: 10 }] },
+];
+
+// ---------- Swimming ----------
+export const STROKES = ['Free', 'Side', 'Breast', 'Back', 'Fly', 'IM', 'Kick', 'Dolphin kick', 'Underwater', 'Tread', 'Choice'];
+export const GEAR = ['Bifins', 'Dive fins', 'Short fins', 'Monofin', 'Mask', 'Snorkel', 'Board', 'Paddles', 'Pull buoy'];
+export const POOLS = [['25y', '25 yd'], ['25m', '25 m'], ['50m', '50 m']];
+
+// Distances are in the pool's unit (yards for a 25 yd pool). interval is seconds per rep.
+export const SWIM_TEMPLATES = [
+  { id: 'swim-500', name: '500 m test prep', items: [
+    { reps: 1, dist: 300, stroke: 'Free', gear: [], note: 'Easy warm-up' },
+    { reps: 4, dist: 100, stroke: 'Side', gear: [], interval: 150, note: 'Long glide, strong scissor kick' },
+    { reps: 10, dist: 50, stroke: 'Breast', gear: [], interval: 60, note: 'At your 500 goal pace' },
+    { reps: 2, dist: 25, stroke: 'Underwater', gear: [], interval: 180, note: 'Technique only. Full rest between.', underwater: true },
+    { reps: 1, dist: 550, stroke: 'Side', gear: [], note: 'Test practice: 22 lengths is about 500 m' },
+    { reps: 1, dist: 200, stroke: 'Choice', gear: [], note: 'Cool-down' }] },
+  { id: 'swim-fins', name: 'Fin swim', items: [
+    { reps: 1, dist: 300, stroke: 'Free', gear: [], note: 'Warm-up' },
+    { reps: 1, dist: 200, stroke: 'Kick', gear: ['Bifins'], note: 'Easy, on your side, no board' },
+    { reps: 8, dist: 50, stroke: 'Kick', gear: ['Bifins'], interval: 60, note: 'Long kicks from the hip' },
+    { reps: 1, dist: 500, stroke: 'Kick', gear: ['Dive fins', 'Mask'], note: 'Continuous. Add about 100 a week toward 1,650 yd (1,500 m).' },
+    { reps: 1, dist: 200, stroke: 'Choice', gear: [], note: 'Cool-down, no fins' }] },
+  { id: 'swim-intervals', name: 'Intervals + water confidence', items: [
+    { reps: 1, dist: 400, stroke: 'Free', gear: [], note: 'Warm-up' },
+    { reps: 6, dist: 100, stroke: 'Free', gear: [], interval: 105, note: 'Hold the same time on each' },
+    { reps: 4, dist: 50, stroke: 'Breast', gear: [], interval: 60 },
+    { reps: 1, dist: 0, minutes: 5, stroke: 'Tread', gear: [], note: 'Tread 5 min, hands out of the water for the last minute' },
+    { reps: 1, dist: 200, stroke: 'Choice', gear: [], note: 'Cool-down' }] },
+];
+
+// ---------- Running ----------
+export const RUN_TYPES = ['Easy', 'Tempo', 'Intervals', 'Long', '1.5-mile test'];
+
+// ---------- IFT (formerly PAST). Minimums vary by source: the user should confirm with a recruiter. ----------
+export const IFT_EVENTS = [
+  { key: 'uw', label: '2 × 25 m underwater', kind: 'pass' },
+  { key: 'swim', label: '500 m surface swim', kind: 'time', min: 900, target: 600 },
+  { key: 'run', label: '1.5-mile run', kind: 'time', min: 610, target: 540 },
+  { key: 'pullups', label: 'Pull-ups', kind: 'reps', min: 10, target: 20 },
+  { key: 'pushups', label: 'Push-ups', kind: 'reps', min: 52, target: 80 },
+  { key: 'situps', label: 'Sit-ups', kind: 'reps', min: 54, target: 80 },
+];
+
+// ---------- Videos ----------
+export const VIDEO_TAGS = ['Dryland', 'Core', 'Mobility', 'Legs', 'Upper body', 'Cardio', 'Swim technique', 'Recovery'];
+export const VIDEO_SEARCHES = [
+  'swimmer dryland core workout 20 minutes', 'ankle mobility for swimming with fins', 'hip flexor strength for kicking dryland',
+  'pull-up progression workout', 'pararescue PAST prep workout', 'sidestroke technique', 'breaststroke technique', 'mobility routine for swimmers',
+];
+
+// ---------- Starter week (Mon to Sun): 3 lift + 3 swim, runs paired with lifting ----------
+export const DEFAULT_PLAN = [
+  [{ kind: 'lift', ref: 'pj-upper-a' }, { kind: 'run', runType: 'Easy', note: '2 miles easy' }],
+  [{ kind: 'swim', ref: 'swim-500' }],
+  [{ kind: 'lift', ref: 'pj-lower' }],
+  [{ kind: 'swim', ref: 'swim-fins' }],
+  [{ kind: 'lift', ref: 'pj-upper-b' }, { kind: 'run', runType: 'Intervals', note: '4 × 400 m at goal pace, 2 min rest' }],
+  [{ kind: 'swim', ref: 'swim-intervals' }, { kind: 'video', tag: 'Mobility' }],
+  [{ kind: 'rest' }, { kind: 'video', tag: 'Recovery' }],
+];
+export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

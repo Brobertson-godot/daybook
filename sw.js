@@ -1,9 +1,10 @@
 // Offline support: the app shell is cached; food lookups always go to the network.
-const VERSION = 'daybook-v1.1.1';
+const VERSION = 'daybook-v1.2.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/data.js', 'js/util.js', 'js/calc.js', 'js/ui.js', 'js/timer.js',
   'js/food-api.js', 'js/today.js', 'js/train.js', 'js/eat.js', 'js/progress.js', 'js/settings.js',
+  'js/effort.js', 'js/swim.js', 'js/run.js', 'js/videos.js', 'js/plan.js', 'js/ift.js', 'js/fitbit.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 
@@ -27,7 +28,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.hostname.endsWith('openfoodfacts.org')) return;       // live data, never cached
 
-  const cacheable = url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$|unpkg\.com$/.test(url.hostname);
+  const cacheable = url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$|unpkg\.com$|cdnjs\.cloudflare\.com$/.test(url.hostname);
   if (!cacheable) return;
 
   // Stale-while-revalidate: answer from cache instantly, refresh in the background.

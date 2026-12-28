@@ -1,6 +1,8 @@
 // All app data lives in one object, saved to IndexedDB on this device.
 // Nothing is sent to a server.
-import { DEFAULT_TEMPLATES } from './data.js';
+import { DEFAULT_TEMPLATES, PJ_TEMPLATES, SWIM_TEMPLATES, DEFAULT_PLAN } from './data.js';
+
+const clone = x => JSON.parse(JSON.stringify(x));
 
 const DB_NAME = 'daybook', STORE = 'kv', KEY = 'state';
 
@@ -8,20 +10,39 @@ export const state = {};
 
 function defaults() {
   return {
-    version: 1,
+    version: 2,
     profile: null,                       // stats used for the calorie estimate
-    settings: { unit: 'lb', rest: 90, autoProg: true, lastBackup: null },
+    settings: { unit: 'lb', rest: 90, autoProg: true, lastBackup: null, pool: '25y', ytKey: '', fdcKey: '' },
     goals: { kcal: 2200, p: 160, c: 220, f: 70 },
     foods: [],                           // custom foods, favorites, cached barcode lookups
     savedMeals: [],
     log: [],                             // food diary entries
-    templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
-    sessions: [],                        // finished workouts
-    active: null,                        // workout in progress
+    templates: clone([...PJ_TEMPLATES, ...DEFAULT_TEMPLATES]),
+    sessions: [],                        // finished lifting workouts (with effort and reps-left)
+    active: null,                        // lifting workout in progress
+    swimTemplates: clone(SWIM_TEMPLATES),
+    swims: [],                           // finished pool sessions
+    activeSwim: null,                    // pool session in progress
+    runs: [],
+    videos: [],                          // saved YouTube workouts
+    videoLogs: [],                       // finished video workouts
+    plan: clone(DEFAULT_PLAN),           // Mon..Sun
+    ift: { testDate: null, tests: [], standards: {} },
+    daily: {},                           // Fitbit numbers by date: { steps, sleepMin, rhr }
+    fitbitActs: [],                      // workouts imported from Fitbit
     weights: [],                         // { date, w }
     restDays: [],                        // dates marked as planned rest
     checkins: [],
   };
+}
+
+// Brings older saved data up to the current shape without losing anything.
+function migrate(s) {
+  if ((s.version || 1) < 2) {
+    const have = new Set(s.templates.map(t => t.id));
+    s.templates = [...clone(PJ_TEMPLATES).filter(t => !have.has(t.id)), ...s.templates];
+    s.version = 2;
+  }
 }
 
 let dbPromise;
@@ -58,6 +79,9 @@ export function replaceState(data) {
   Object.assign(state, d, data || {});
   state.settings = { ...d.settings, ...(data?.settings || {}) };
   state.goals = { ...d.goals, ...(data?.goals || {}) };
+  state.ift = { ...d.ift, ...(data?.ift || {}) };
+  if (data && !data.version) state.version = 1;
+  migrate(state);
 }
 
 export async function load() {

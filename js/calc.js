@@ -31,12 +31,22 @@ export function targetsFromProfile(pr) {
 }
 
 // ---- Forgiving streak: one missed day is fine, two in a row ends it ----
-export function activeDays() {
+// Every day with any training (lifting, swim, run, video, or a Fitbit workout).
+export function trainingDays() {
   const s = new Set();
-  state.log.forEach(e => s.add(e.date));
   finishedSessions().forEach(x => s.add(x.date));
+  state.swims.filter(x => x.end).forEach(x => s.add(x.date));
+  state.runs.forEach(x => s.add(x.date));
+  state.videoLogs.forEach(x => s.add(x.date));
+  state.fitbitActs.forEach(x => s.add(x.date));
+  return s;
+}
+export function activeDays() {
+  const s = trainingDays();
+  state.log.forEach(e => s.add(e.date));
   state.restDays.forEach(d => s.add(d));
   if (state.active) s.add(state.active.date);
+  if (state.activeSwim) s.add(state.activeSwim.date);
   return s;
 }
 export function earliestDate() {
@@ -64,26 +74,29 @@ export const incFor = name => { const inc = exInfo(name).inc; return state.setti
 export function exHistory(name, excludeId) {
   return finishedSessions()
     .filter(s => s.id !== excludeId)
-    .map(s => ({ s, sets: (s.exercises.find(e => e.name === name)?.sets || []).filter(x => x.done) }))
+    .map(s => { const ex = s.exercises.find(e => e.name === name); return { s, sets: (ex?.sets || []).filter(x => x.done), rir: ex?.rir }; })
     .filter(x => x.sets.length)
     .sort((a, b) => b.s.start - a.s.start);
 }
 export const bestE1rm = sets => Math.max(0, ...sets.map(x => e1rm(+x.w || 0, +x.r || 0)));
 
-// Double progression: hit every target set and rep → add weight next time (or a rep for bodyweight moves).
+// Double progression, steered by "reps left" on the last set (reps in reserve):
+// hit every set → add weight (twice the usual jump with 3+ reps left; hold if there was nothing left).
 export function suggest(name, tSets, tReps) {
   const last = exHistory(name)[0];
   if (!last) return null;
-  const sets = last.sets;
+  const sets = last.sets, rir = last.rir;
   const top = Math.max(...sets.map(x => +x.w || 0));
   const hitAll = sets.length >= tSets && sets.every(x => (+x.r || 0) >= tReps);
   const lastOut = sets.map(x => ({ w: x.w, r: x.r }));
   if (state.settings.autoProg === false || !hitAll) return { w: top, r: tReps, up: false, last: lastOut };
+  if (rir === 0) return { w: top, r: tReps, up: false, maxed: true, last: lastOut };
+  const big = rir >= 3;
   const inc = incFor(name);
   if (inc === 0 || top === 0) {
-    return { w: top, r: Math.max(...sets.map(x => +x.r || 0)) + 1, up: true, reps: true, last: lastOut };
+    return { w: top, r: Math.max(...sets.map(x => +x.r || 0)) + (big ? 2 : 1), up: true, big, reps: true, last: lastOut };
   }
-  return { w: round1(top + inc), r: tReps, up: true, last: lastOut };
+  return { w: round1(top + inc * (big ? 2 : 1)), r: tReps, up: true, big, last: lastOut };
 }
 
 // ---- Body weight trend (exponentially smoothed) ----
@@ -113,7 +126,9 @@ export function weekReview() {
   const logged = dates.filter(d => dayEntries(d).length);
   const tots = logged.map(d => totals(dayEntries(d)));
   const avg = k => (tots.length ? tots.reduce((a, t) => a + t[k], 0) / tots.length : 0);
-  const workouts = finishedSessions().filter(s => s.date >= dates[0] && s.date <= end).length;
+  const inWeek = x => x.date >= dates[0] && x.date <= end;
+  const workouts = finishedSessions().filter(inWeek).length + state.swims.filter(s => s.end && inWeek(s)).length
+    + state.runs.filter(inWeek).length + state.videoLogs.filter(inWeek).length;
   const rate = weeklyRate();
   const bw = weightSeries().at(-1)?.trend;
   const g = state.goals, goal = state.profile?.goal || 'maintain';
@@ -171,6 +186,6 @@ export function heatLevels() {
   const bump = (d, v) => m.set(d, (m.get(d) || 0) | v);
   state.log.forEach(e => bump(e.date, 1));
   state.restDays.forEach(d => bump(d, 1));
-  finishedSessions().forEach(s => bump(s.date, 2));
+  trainingDays().forEach(d => bump(d, 2));
   return m;
 }

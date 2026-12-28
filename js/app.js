@@ -7,11 +7,19 @@ import * as Eat from './eat.js';
 import * as Progress from './progress.js';
 import * as Settings from './settings.js';
 import * as Timer from './timer.js';
+import * as Effort from './effort.js';
+import * as Swim from './swim.js';
+import * as Run from './run.js';
+import * as Videos from './videos.js';
+import * as Plan from './plan.js';
+import * as Ift from './ift.js';
+import * as Fitbit from './fitbit.js';
 
 const views = { today: Today, train: Train, eat: Eat, progress: Progress, settings: Settings };
 const actions = Object.assign(
   { 'close-sheet': () => closeSheet() },
   Today.actions, Train.actions, Eat.actions, Progress.actions, Settings.actions, Timer.actions,
+  Effort.actions, Swim.actions, Run.actions, Videos.actions, Plan.actions, Ift.actions, Fitbit.actions,
 );
 
 const current = () => { const h = location.hash.slice(1); return views[h] ? h : 'today'; };

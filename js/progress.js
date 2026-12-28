@@ -3,8 +3,28 @@ import { state, save } from './store.js';
 import { today, addDays, daysBetween, esc, fmtDate, n0, n1, fmtW, e1rm } from './util.js';
 import { weightSeries, weeklyRate, weekReview, exHistory, bestE1rm, heatLevels, finishedSessions } from './calc.js';
 import { lineChart, heatmap, openSheet, closeSheet, toast, bus } from './ui.js';
+import { panelHtml as iftPanelHtml } from './ift.js';
+import { weeklyLoads, easyDayReason } from './effort.js';
+import { recoveryHtml } from './fitbit.js';
 
 let liftSel = null;
+
+// Weekly training load (effort × minutes), last 8 weeks, as bars.
+function loadHtml() {
+  const rows = weeklyLoads(8);
+  if (!rows.some(r => r.load)) return `<section class="block"><div class="lbl">Training load</div><p class="empty">Rate your sessions (1–10) when you finish them, and your weekly load shows up here.</p></section>`;
+  const W = 340, H = 140, L = 8, B = 20, T = 14, max = Math.max(...rows.map(r => r.load)) || 1;
+  const bw = (W - L * 2) / rows.length;
+  const reason = easyDayReason();
+  return `<section class="block"><div class="lbl">Training load · effort × minutes</div>
+    <svg class="chart bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly training load">
+      ${rows.map((r, i) => { const h = (r.load / max) * (H - T - B), x = L + i * bw + 3, y = H - B - h; return `
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${h.toFixed(1)}" class="${i === rows.length - 1 ? 'now' : ''}"/>
+        ${r.load ? `<text x="${(x + (bw - 6) / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle">${n0(r.load)}</text>` : ''}
+        <text x="${(x + (bw - 6) / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle">${fmtDate(r.start, { month: 'numeric', day: 'numeric' })}</text>`; }).join('')}
+    </svg>
+    ${reason ? `<p class="nudge">${esc(reason)} An easier day or two helps you absorb the work.</p>` : ''}</section>`;
+}
 
 const liftNames = () => {
   const counts = new Map();
@@ -37,6 +57,8 @@ export function render() {
 
   return `<header class="hd"><div><div class="eyebrow">Progress</div><h1>How it's going</h1></div></header>
 
+  ${iftPanelHtml()}
+
   <section class="panel">
     <div class="lbl">Body weight</div>
     <form class="inline-form" data-submit="log-weight">
@@ -59,6 +81,9 @@ export function render() {
     </div>
     <button class="btn wide" data-act="open-checkin">Weekly check-in</button>
   </section>
+
+  ${loadHtml()}
+  ${recoveryHtml()}
 
   <section class="panel">
     <div class="lbl">Lifts · estimated one-rep max</div>

@@ -5,6 +5,13 @@ import { suggest, exHistory, finishedSessions, bestE1rm } from './calc.js';
 import { EXERCISES } from './data.js';
 import { openSheet, closeSheet, setSheet, toast, bus } from './ui.js';
 import { startRest, stopRest } from './timer.js';
+import { openEffort } from './effort.js';
+import { weekHtml } from './plan.js';
+import * as Swim from './swim.js';
+import * as Run from './run.js';
+import * as Videos from './videos.js';
+
+let trainTab = 'lift';
 
 let tplDraft = null, pickerCb = null, wakeLock = null;
 
@@ -28,6 +35,7 @@ function makeExercise(name, tSets = 3, tReps = 8) {
 }
 
 export function startWorkout(tpl) {
+  if (state.activeSwim) { if (location.hash !== '#train') location.hash = '#train'; toast('Finish your swim first.'); return; }
   if (!state.active) {
     state.active = {
       id: uid(), name: tpl ? tpl.name : 'Workout', templateId: tpl?.id || null,
@@ -41,14 +49,32 @@ export function startWorkout(tpl) {
 }
 
 // ---------- Views ----------
-export function render() { return state.active ? activeHtml(state.active) : landingHtml(); }
-export function after() { if (state.active) requestWake(); }
+export function render() {
+  if (state.active) return activeHtml(state.active);
+  if (state.activeSwim) return Swim.activeHtml();
+  return landingHtml();
+}
+export function after() {
+  if (state.active || state.activeSwim) requestWake();
+  if (!state.active && !state.activeSwim && trainTab === 'video') Videos.after?.();
+}
 
 function landingHtml() {
+  const tabs = [['lift', 'Lift'], ['swim', 'Swim'], ['run', 'Run'], ['video', 'Videos']];
+  const body = trainTab === 'swim' ? Swim.landingHtml() : trainTab === 'run' ? Run.landingHtml() : trainTab === 'video' ? Videos.landingHtml() : liftHtml();
+  return `<header class="hd"><div><div class="eyebrow">Train</div><h1>This week</h1></div>
+    <div class="hd-side"><button class="btn sm" data-act="plan-edit">Edit plan</button></div></header>
+  ${weekHtml()}
+  <div class="seg" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${trainTab === k}" data-act="train-tab" data-tab="${k}">${l}</button>`).join('')}</div>
+  ${body}`;
+}
+
+export function showTab(t) { trainTab = t; }
+
+function liftHtml() {
   const nt = nextTemplate();
   const hist = finishedSessions().sort((a, b) => b.start - a.start).slice(0, 30);
-  return `<header class="hd"><div><div class="eyebrow">Train</div><h1>Pick a workout</h1></div></header>
-  <section class="tpl-list">${state.templates.map(t => `<div class="panel tpl">
+  return `<section class="tpl-list">${state.templates.map(t => `<div class="panel tpl">
     <div class="tpl-main"><h2>${esc(t.name)}${nt && nt.id === t.id ? '<span class="tag">Next up</span>' : ''}</h2>
       <p class="muted small">${esc(t.items.map(i => i.name).join(' · ')) || 'No exercises yet'}</p>
       <p class="mono small faint">${lastDoneText(t.id)}</p></div>
@@ -85,7 +111,8 @@ function activeHtml(a) {
 function exHtml(ex, i, u) {
   let hint;
   if (!ex.sug) hint = 'First time logging this. Pick a weight you could lift for 2 more reps than the target.';
-  else if (ex.sug.up) hint = `<span class="hl">${ex.sug.reps ? `Go for ${ex.sug.r} reps` : `Try ${fmtW(ex.sug.w)} ${u}`}</span>. You hit every set last time.`;
+  else if (ex.sug.up) hint = `<span class="hl">${ex.sug.reps ? `Go for ${ex.sug.r} reps` : `Try ${fmtW(ex.sug.w)} ${u}`}</span>. ${ex.sug.big ? 'Last time felt easy, with 3+ reps left, so this is a bigger jump.' : 'You hit every set last time.'}`;
+  else if (ex.sug.maxed) hint = `Hold ${fmtW(ex.sug.w)} ${u}. You hit every set last time but had nothing left, so own this weight first.`;
   else hint = 'Match or beat your last session.';
   return `<section class="panel ex">
     <div class="ex-hd"><h2>${esc(ex.name)}</h2><span class="mono muted small">${ex.tSets} × ${ex.tReps}</span>
@@ -114,8 +141,8 @@ function requestWake() {
 function releaseWake() { try { wakeLock?.release(); } catch { /* ignore */ } wakeLock = null; }
 
 setInterval(() => {
-  const el = document.getElementById('elapsed');
-  if (el && state.active) el.textContent = fmtDur((Date.now() - state.active.start) / 1000);
+  const el = document.getElementById('elapsed'), a = state.active || state.activeSwim;
+  if (el && a) el.textContent = fmtDur((Date.now() - a.start) / 1000);
 }, 1000);
 
 // ---------- PRs ----------
@@ -146,16 +173,31 @@ function finish() {
   state.sessions.push(a);
   state.active = null;
   save(); stopRest(); releaseWake(); bus.render();
+  const minutes = Math.max(1, Math.round((a.end - a.start) / 60000));
+  openEffort({
+    title: a.name, minutes, exercises: a.exercises,
+    onSave: ({ effort, rir }) => {
+      if (effort) { a.effort = effort; a.load = effort * minutes; }
+      a.exercises.forEach((e, i) => { if (rir[i] != null) e.rir = rir[i]; });
+      save(); bus.render();
+      showSummary(a, done, minutes);
+    },
+  });
+}
+
+function showSummary(a, done, minutes) {
   const u = state.settings.unit;
   const best = name => { const ex = a.exercises.find(e => e.name === name); const s = [...ex.sets].sort((x, y) => e1rm(y.w, y.r) - e1rm(x.w, x.r))[0]; return `${fmtW(s.w)} ${u} × ${s.r}`; };
+  const next = a.exercises.map(e => ({ name: e.name, sug: suggest(e.name, e.tSets || e.sets.length, e.tReps || e.sets[0].r) })).filter(x => x.sug);
   openSheet(`<div class="sheet-hd"><h2>Workout saved</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">×</button></div>
     <div class="stats">
-      <div class="stat"><span>Time</span><b>${Math.round((a.end - a.start) / 60000)} min</b></div>
+      <div class="stat"><span>Time</span><b>${minutes} min</b></div>
       <div class="stat"><span>Sets</span><b>${done}</b></div>
-      <div class="stat"><span>Volume</span><b>${n0(volume(a))}</b><small>${u} lifted</small></div>
+      <div class="stat"><span>Effort</span><b>${a.effort ? `${a.effort}/10` : '–'}</b><small>${a.load ? `load ${n0(a.load)}` : 'not rated'}</small></div>
       <div class="stat"><span>PRs</span><b>${a.prs.length}</b></div>
     </div>
     ${a.prs.length ? `<div class="pr-list">${a.prs.map(n => `<p><span class="hl swipe">${esc(n)}</span> <span class="mono small">${best(n)}</span></p>`).join('')}</div>` : '<p class="muted small">No PRs this time. Showing up is what builds them.</p>'}
+    ${next.length ? `<div class="block"><div class="lbl">Next time</div>${next.map(x => `<div class="entry static"><span class="e-name">${esc(x.name)}</span><span class="mono small">${x.sug.up ? `<span class="hl">${x.sug.reps ? `${x.sug.r} reps` : `${fmtW(x.sug.w)} ${u}`}</span>` : x.sug.maxed ? `hold ${fmtW(x.sug.w)}` : `${fmtW(x.sug.w)} ${u}`}</span></div>`).join('')}</div>` : ''}
     <button class="btn primary wide" data-act="close-sheet">Done</button>`);
 }
 
@@ -206,6 +248,7 @@ function tplHtml() {
 const setAt = el => state.active.exercises[+el.dataset.ex].sets[+el.dataset.set];
 
 export const actions = {
+  'train-tab': el => { trainTab = el.dataset.tab; bus.render(); },
   'start-template': el => startWorkout(state.templates.find(t => t.id === el.dataset.id)),
   'start-empty': () => startWorkout(null),
   'set-w': el => { setAt(el).w = el.value === '' ? '' : +el.value; save(); },
