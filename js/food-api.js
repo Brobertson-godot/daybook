@@ -23,7 +23,9 @@ function toFood(p) {
   }
   if (!options.length) return null;
   const name = (p.product_name || '').trim() || 'Unnamed product';
-  const brand = (p.brands || '').split(',')[0].trim();
+  // brands is "A, B" from the product API and ["xx:a", ...] from the search API
+  const rawBrand = Array.isArray(p.brands) ? (p.brands[0] || '') : (p.brands || '').split(',')[0];
+  const brand = rawBrand.replace(/^[a-z]{2}:/, '').replace(/-/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
   return { name, brand, barcode: p.code, ...options[0], alts: options, src: 'off' };
 }
 
@@ -36,9 +38,16 @@ export async function lookupBarcode(code) {
   return toFood(j.product);
 }
 
+// Uses the newer Open Food Facts search service, falling back to the older endpoint if it is down.
 export async function searchOnline(q) {
-  const url = `${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=${FIELDS}`;
-  const r = await fetch(url);
+  try {
+    const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=24&fields=${FIELDS}`);
+    if (r.ok) {
+      const j = await r.json();
+      return (j.hits || []).map(toFood).filter(Boolean);
+    }
+  } catch { /* try the older endpoint */ }
+  const r = await fetch(`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=${FIELDS}`);
   if (!r.ok) throw new Error(`Open Food Facts returned ${r.status}`);
   const j = await r.json();
   return (j.products || []).map(toFood).filter(Boolean);

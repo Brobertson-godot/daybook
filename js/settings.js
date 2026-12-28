@@ -5,7 +5,7 @@ import { targetsFromProfile, weightSeries } from './calc.js';
 import { ACTIVITY, GOALS } from './data.js';
 import { openSheet, closeSheet, setSheet, toast, bus } from './ui.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 const REPO_URL = 'https://github.com/Brobertson-godot/daybook';
 
 const goalsHint = g => `Protein, carbs and fat add up to ${n0(g.p * 4 + g.c * 4 + g.f * 9)} kcal.`;

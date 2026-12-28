@@ -1,5 +1,5 @@
 // Offline support: the app shell is cached; food lookups always go to the network.
-const VERSION = 'daybook-v1.0.0';
+const VERSION = 'daybook-v1.0.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/data.js', 'js/util.js', 'js/calc.js', 'js/ui.js', 'js/timer.js',
