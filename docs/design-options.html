@@ -1,0 +1,349 @@
+<title>Training & Fuel Tracker Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@400;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a single reading column for the plan, which widens into a 3-up gallery of phone mockups for the visual directions. */
+:root{
+  --bg:#F4F5F8; --surface:#FFFFFF; --fg:#151922; --muted:#586172; --line:#DCE0E8; --accent:#2A4A80; --chip:#E9EDF5;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1217; --surface:#181C23; --fg:#E7EAF0; --muted:#9AA3B3; --line:#2A303A; --accent:#9DB8F0; --chip:#222834; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1217; --surface:#181C23; --fg:#E7EAF0; --muted:#9AA3B3; --line:#2A303A; --accent:#9DB8F0; --chip:#222834; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px;display:flex;flex-direction:column;gap:56px}
+.col{max-width:720px}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,5vw,44px);font-weight:600;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:18px;color:var(--muted);max-width:62ch}
+section{display:flex;flex-direction:column;gap:20px}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* research */
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.find{border-top:2px solid var(--accent);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.find b{font-weight:600}
+.find p{color:var(--muted);font-size:15px}
+.src{font-size:13px;color:var(--muted)}
+.src a{color:var(--accent)}
+
+/* directions */
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.dir{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.dir-head{display:flex;align-items:baseline;gap:10px}
+.letter{font-family:var(--mono);font-size:13px;background:var(--chip);border-radius:4px;padding:2px 8px}
+.mood{color:var(--muted);font-size:15px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:10px;color:var(--muted);width:48px}
+.sw i{display:block;height:32px;border-radius:4px;border:1px solid var(--line)}
+.typespec{font-size:13px;color:var(--muted)}
+.typespec b{color:var(--fg);font-weight:500}
+.dir ul{margin:0;padding-left:18px;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+
+/* ---------- phone mockups ---------- */
+.phone{width:280px;max-width:100%;margin:0 auto;border-radius:34px;padding:9px;background:#0B0D10}
+.scr{border-radius:26px;overflow:hidden;background:var(--p-bg);color:var(--p-fg);font-family:var(--p-body);display:flex;flex-direction:column;gap:10px;padding:18px 14px 0;min-height:540px;font-size:12px;line-height:1.35}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.date{font-size:10.5px;color:var(--p-mut);text-transform:uppercase;letter-spacing:.08em}
+.hello{font-family:var(--p-disp);font-size:24px;line-height:1.05;font-weight:700}
+.streak{text-align:right;font-family:var(--p-disp);font-size:22px;font-weight:700;line-height:1;color:var(--p-acc)}
+.streak span{display:block;font-family:var(--p-body);font-size:9.5px;font-weight:400;color:var(--p-mut);margin-top:3px}
+.card{background:var(--p-card);border:1px solid var(--p-line);border-radius:var(--p-rad);padding:11px}
+.ringcard{display:flex;gap:12px;align-items:center}
+.ring{flex:none;width:86px;height:86px;border-radius:50%;background:conic-gradient(var(--p-acc) calc(var(--p)*1%),var(--p-track) 0);display:grid;place-items:center}
+.ring-in{width:calc(86px - var(--ring-w)*2);height:calc(86px - var(--ring-w)*2);border-radius:50%;background:var(--p-card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-in b{font-family:var(--p-disp);font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.ring-in span{font-size:8.5px;color:var(--p-mut)}
+.macros{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.m{display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:10.5px}
+.m em{font-style:normal;color:var(--p-mut);font-family:var(--p-mono);font-size:9.5px}
+.bar{grid-column:1/-1;height:6px;border-radius:var(--p-barrad);background:var(--p-track);overflow:hidden}
+.bar i{display:block;height:100%}
+.bar .p{background:var(--p-pro)} .bar .c{background:var(--p-carb)} .bar .f{background:var(--p-fat)}
+.lbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--p-mut);margin-bottom:5px}
+.ex{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.ex b{font-family:var(--p-disp);font-size:16px}
+.ex span{font-family:var(--p-mono);font-size:10px;color:var(--p-mut)}
+.sets{display:flex;gap:6px;margin-top:8px}
+.sets i{font-style:normal;flex:1;height:28px;display:grid;place-items:center;border-radius:var(--p-chiprad);border:1px solid var(--p-line);font-family:var(--p-mono);font-size:11px;color:var(--p-mut)}
+.sets .done{background:var(--p-acc);border-color:var(--p-acc);color:var(--p-onacc)}
+.sets .now{border:2px solid var(--p-acc);color:var(--p-fg)}
+.hint{margin-top:7px;font-size:10px;color:var(--p-mut)}
+.hint b{color:var(--p-good);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{padding:5px 9px;border-radius:var(--p-chiprad);background:var(--p-chip);font-size:10.5px}
+.chips .plus{background:var(--p-acc);color:var(--p-onacc);font-weight:700}
+.water{display:flex;align-items:center;gap:4px}
+.water i{flex:1;height:16px;border-radius:3px;background:var(--p-track)}
+.water i.f{background:var(--p-water)}
+.water span{font-family:var(--p-mono);font-size:9.5px;color:var(--p-mut);margin-left:4px}
+.tabs{margin-top:auto;display:flex;justify-content:space-around;border-top:1px solid var(--p-line);padding:9px 0 14px;font-size:10px;color:var(--p-mut)}
+.tabs .on{color:var(--p-acc);font-weight:700}
+
+/* A — Iron */
+.t-iron{--p-bg:#1B2430;--p-card:#243041;--p-fg:#F1EEE6;--p-mut:#93A0B3;--p-line:#33415A;--p-acc:#E8B931;--p-onacc:#1B2430;--p-track:#33415A;
+  --p-pro:#D64541;--p-carb:#3A6FD8;--p-fat:#3E9D5C;--p-good:#E8B931;--p-chip:#2E3B50;--p-water:#3A6FD8;
+  --p-disp:"Barlow Condensed","Arial Narrow",sans-serif;--p-body:"IBM Plex Sans",system-ui,sans-serif;--p-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --p-rad:4px;--p-chiprad:3px;--p-barrad:1px;--ring-w:11px}
+.t-iron .hello,.t-iron .ex b,.t-iron .streak{text-transform:uppercase;letter-spacing:.02em}
+.t-iron .ring{box-shadow:0 0 0 3px #243041,0 0 0 5px #3A4860}
+
+/* B — Garden */
+.t-garden{--p-bg:#F3F6EE;--p-card:#FFFFFF;--p-fg:#1F2A1C;--p-mut:#66705F;--p-line:#E2E8DA;--p-acc:#2F7D4F;--p-onacc:#FFFFFF;--p-track:#E8EEE0;
+  --p-pro:#E0533D;--p-carb:#E9A23B;--p-fat:#7B4FA0;--p-good:#2F7D4F;--p-chip:#EEF3E7;--p-water:#5AA9C8;
+  --p-disp:"Bricolage Grotesque",system-ui,sans-serif;--p-body:"Figtree",system-ui,sans-serif;--p-mono:"Figtree",system-ui,sans-serif;
+  --p-rad:18px;--p-chiprad:999px;--p-barrad:99px;--ring-w:14px}
+.t-garden .ring{background:conic-gradient(var(--p-pro) 0 30%,var(--p-carb) 0 52%,var(--p-fat) 0 71%,var(--p-track) 0)}
+.t-garden .water i{border-radius:99px}
+.t-garden .m em{font-weight:600}
+
+/* C — Logbook */
+.t-log{--p-bg:#FBFBF8;--p-card:rgba(255,255,255,.7);--p-fg:#1F3A5F;--p-mut:#6B7A90;--p-line:#C9D4E3;--p-acc:#1F3A5F;--p-onacc:#FBFBF8;--p-track:#E3E9F1;
+  --p-pro:#1F3A5F;--p-carb:#5A7FA8;--p-fat:#9DB3CC;--p-good:#1F3A5F;--p-chip:#FFF3A8;--p-water:#5A7FA8;
+  --p-disp:"Instrument Serif",Georgia,serif;--p-body:"Instrument Sans",system-ui,sans-serif;--p-mono:"JetBrains Mono",ui-monospace,monospace;
+  --p-rad:2px;--p-chiprad:2px;--p-barrad:0;--ring-w:5px}
+.t-log .scr{background-color:#FBFBF8;background-image:linear-gradient(#E6ECF4 1px,transparent 1px),linear-gradient(90deg,#E6ECF4 1px,transparent 1px);background-size:14px 14px}
+.t-log .hello,.t-log .streak{font-style:italic;font-weight:400;font-size:28px}
+.t-log .ex b{font-weight:400;font-size:19px}
+.t-log .ring-in b{font-weight:400;font-size:23px}
+.t-log .hint b{background:#FFE45C;padding:0 3px}
+.t-log .card{border-style:solid;border-width:0 0 1px 0;background:transparent;padding:8px 2px}
+.t-log .ringcard{border:1px solid var(--p-line);background:rgba(255,255,255,.75);padding:11px}
+
+/* layout wireframes */
+.layouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.lay{display:flex;flex-direction:column;gap:10px}
+.wf{height:230px;border:1.5px solid var(--muted);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.wf i{display:block;background:var(--chip);border-radius:4px}
+.wf .tabbar{margin-top:auto;display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:6px}
+.wf .tabbar i{width:22px;height:8px}
+.wf .tabbar i.on{background:var(--accent)}
+.wf .tl{display:flex;gap:6px;align-items:center}
+.wf .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.wf .fab{width:40px;height:40px;border-radius:50%;background:var(--accent);align-self:center;margin-top:auto;display:grid;place-items:center;color:var(--surface);font-weight:700}
+.lay p{font-size:14.5px;color:var(--muted)}
+
+/* features */
+.feat{width:100%;border-collapse:collapse;font-size:15px}
+.feat-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.feat th,.feat td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.feat tr:last-child td{border-bottom:0}
+.feat th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.feat td:first-child{font-weight:600;white-space:nowrap}
+.feat td:nth-child(2){color:var(--muted)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.tag.core{background:var(--accent);color:var(--surface)}
+.tag.add{background:var(--chip);color:var(--fg)}
+
+/* roadmap + stack */
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.phase{border-left:2px solid var(--line);padding-left:14px;display:flex;flex-direction:column;gap:6px}
+.phase:first-child{border-left-color:var(--accent)}
+.phase ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--muted)}
+.stackgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kv{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.kv span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kv p{font-size:14.5px}
+.decide{background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:20px}
+.decide ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="wrap">
+
+  <header class="col stack">
+    <div class="eyebrow">App plan · draft for your choice · Dec 28, 2026</div>
+    <h1>A workout and nutrition tracker you'll actually keep using</h1>
+    <p class="lede">One app for lifting and eating, built around the reasons people stop using trackers. Below: what the research says, three visual directions, three layouts, a feature menu, and the build plan. Pick what you like and I'll build it.</p>
+  </header>
+
+  <section>
+    <div class="stack"><div class="eyebrow">What the research says</div><h2>Why people quit, and how this app answers it</h2></div>
+    <div class="finds">
+      <div class="find"><b>Logging feels like a chore</b><p>Manual entry is the top reason people abandon food journals. Answer: one-tap re-log of recent meals, "copy yesterday", and sets that pre-fill from last session.</p></div>
+      <div class="find"><b>Gaps make people give up</b><p>Missing entries make the whole log feel pointless. Answer: a "rough estimate" quick-add (just calories) so a messy day still counts.</p></div>
+      <div class="find"><b>Guilt drives people away</b><p>People leave feeling they failed. Answer: a forgiving streak where planned rest days count and one miss doesn't reset you. The rule is "never miss twice."</p></div>
+      <div class="find"><b>Training and food are split</b><p>Most strong lifting apps (Hevy, Strong) skip nutrition, and food apps skip progressive overload. Combining both in one Today screen is the opening.</p></div>
+    </div>
+    <p class="src">Sources: <a href="https://homes.cs.washington.edu/~jfogarty/publications/ubicomp2016.pdf">Epstein et al., UW (UbiComp 2016)</a> · <a href="https://bigthink.com/surprising-science/why-so-many-people-quit-food-logging-apps-in-the-first-week/">Big Think on the CHI food-journaling study</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5428074">PMC tracker-use study</a> · <a href="https://www.jefit.com/blog/best-workout-apps-for-2026-top-7-options-tested-and-reviewed">2026 workout app roundup</a></p>
+  </section>
+
+  <section>
+    <div class="stack"><div class="eyebrow">Decision 1 · Look and feel</div><h2>Three visual directions</h2>
+      <p class="lede">Each phone shows the same Today screen with the same sample data, so you're comparing the style only.</p></div>
+    <div class="dirs">
+
+      <article class="dir">
+        <div class="dir-head"><span class="letter">A</span><h3>Iron</h3></div>
+        <p class="mood">The gym floor: chalk on dark slate, colored like Olympic bumper plates. Dark, bold, and built for use mid-workout.</p>
+        <div class="swatches">
+          <div class="sw"><i style="background:#1B2430"></i>Slate</div>
+          <div class="sw"><i style="background:#F1EEE6"></i>Chalk</div>
+          <div class="sw"><i style="background:#E8B931"></i>15 kg</div>
+          <div class="sw"><i style="background:#D64541"></i>25 kg</div>
+          <div class="sw"><i style="background:#3A6FD8"></i>20 kg</div>
+          <div class="sw"><i style="background:#3E9D5C"></i>10 kg</div>
+        </div>
+        <p class="typespec"><b>Barlow Condensed</b> headings · <b>IBM Plex</b> body and numbers</p>
+        <div class="phone t-iron"><div class="scr">
+          <div class="top"><div><div class="date">Mon · Dec 28</div><div class="hello">Push day</div></div><div class="streak">12<span>day streak</span></div></div>
+          <div class="card ringcard"><div class="ring" style="--p:71"><div class="ring-in"><b>1,640</b><span>of 2,300 kcal</span></div></div>
+            <div class="macros">
+              <div class="m"><span>Protein</span><em>128/170g</em><div class="bar"><i class="p" style="width:75%"></i></div></div>
+              <div class="m"><span>Carbs</span><em>160/240g</em><div class="bar"><i class="c" style="width:67%"></i></div></div>
+              <div class="m"><span>Fat</span><em>52/75g</em><div class="bar"><i class="f" style="width:69%"></i></div></div>
+            </div></div>
+          <div class="card"><div class="lbl">Today's lift</div><div class="ex"><b>Bench press</b><span>4 × 6 @ 185 lb</span></div>
+            <div class="sets"><i class="done">✓</i><i class="done">✓</i><i class="now">3</i><i>4</i></div><div class="hint"><b>+5 lb</b> from last week</div></div>
+          <div class="card"><div class="lbl">Quick add</div><div class="chips"><span>Greek yogurt</span><span>Chicken bowl</span><span>Shake</span><span class="plus">+</span></div></div>
+          <div class="water"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><span>5/8</span></div>
+          <nav class="tabs"><span class="on">Today</span><span>Train</span><span>Eat</span><span>Progress</span></nav>
+        </div></div>
+        <ul>
+          <li>Plate calculator: tap a weight to see which plates go on each side</li>
+          <li>Big rest-timer ring that vibrates when the rest is up</li>
+          <li>Large tap targets for chalky, sweaty hands</li>
+        </ul>
+      </article>
+
+      <article class="dir">
+        <div class="dir-head"><span class="letter">B</span><h3>Garden</h3></div>
+        <p class="mood">Bright and friendly, colored like produce. Food comes first, and the calorie ring is drawn as a plate split by macro.</p>
+        <div class="swatches">
+          <div class="sw"><i style="background:#F3F6EE"></i>Leaf</div>
+          <div class="sw"><i style="background:#2F7D4F"></i>Kale</div>
+          <div class="sw"><i style="background:#E0533D"></i>Tomato</div>
+          <div class="sw"><i style="background:#E9A23B"></i>Squash</div>
+          <div class="sw"><i style="background:#7B4FA0"></i>Plum</div>
+          <div class="sw"><i style="background:#5AA9C8"></i>Water</div>
+        </div>
+        <p class="typespec"><b>Bricolage Grotesque</b> headings · <b>Figtree</b> body</p>
+        <div class="phone t-garden"><div class="scr">
+          <div class="top"><div><div class="date">Mon · Dec 28</div><div class="hello">Good morning</div></div><div class="streak">12<span>days on track</span></div></div>
+          <div class="card ringcard"><div class="ring"><div class="ring-in"><b>1,640</b><span>of 2,300 kcal</span></div></div>
+            <div class="macros">
+              <div class="m"><span>Protein</span><em>128/170g</em><div class="bar"><i class="p" style="width:75%"></i></div></div>
+              <div class="m"><span>Carbs</span><em>160/240g</em><div class="bar"><i class="c" style="width:67%"></i></div></div>
+              <div class="m"><span>Fat</span><em>52/75g</em><div class="bar"><i class="f" style="width:69%"></i></div></div>
+            </div></div>
+          <div class="card"><div class="lbl">Today's lift</div><div class="ex"><b>Bench press</b><span>4 × 6 @ 185 lb</span></div>
+            <div class="sets"><i class="done">✓</i><i class="done">✓</i><i class="now">3</i><i>4</i></div><div class="hint"><b>+5 lb</b> from last week, nice</div></div>
+          <div class="card"><div class="lbl">Eat again</div><div class="chips"><span>Greek yogurt</span><span>Chicken bowl</span><span>Shake</span><span class="plus">+</span></div></div>
+          <div class="water"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><span>5/8</span></div>
+          <nav class="tabs"><span class="on">Today</span><span>Train</span><span>Eat</span><span>Progress</span></nav>
+        </div></div>
+        <ul>
+          <li>Swipe a meal chip to log it, long-press to edit the portion</li>
+          <li>The plate ring fills by macro as you eat</li>
+          <li>Friendly nudges with no red "over budget" shaming</li>
+        </ul>
+      </article>
+
+      <article class="dir">
+        <div class="dir-head"><span class="letter">C</span><h3>Logbook</h3></div>
+        <p class="mood">A paper training journal: ink-blue on graph paper, with a yellow highlighter for personal records. Calm, focused on the data, and easy to read at a glance.</p>
+        <div class="swatches">
+          <div class="sw"><i style="background:#FBFBF8"></i>Paper</div>
+          <div class="sw"><i style="background:#E6ECF4"></i>Grid</div>
+          <div class="sw"><i style="background:#1F3A5F"></i>Ink</div>
+          <div class="sw"><i style="background:#5A7FA8"></i>Wash</div>
+          <div class="sw"><i style="background:#FFE45C"></i>PR</div>
+          <div class="sw"><i style="background:#C8423B"></i>Red pen</div>
+        </div>
+        <p class="typespec"><b>Instrument Serif</b> headings · <b>Instrument Sans</b> body · <b>JetBrains Mono</b> numbers</p>
+        <div class="phone t-log"><div class="scr">
+          <div class="top"><div><div class="date">Mon · Dec 28</div><div class="hello">Push day</div></div><div class="streak">12<span>day streak</span></div></div>
+          <div class="ringcard"><div class="ring" style="--p:71"><div class="ring-in"><b>1,640</b><span>of 2,300 kcal</span></div></div>
+            <div class="macros">
+              <div class="m"><span>Protein</span><em>128/170g</em><div class="bar"><i class="p" style="width:75%"></i></div></div>
+              <div class="m"><span>Carbs</span><em>160/240g</em><div class="bar"><i class="c" style="width:67%"></i></div></div>
+              <div class="m"><span>Fat</span><em>52/75g</em><div class="bar"><i class="f" style="width:69%"></i></div></div>
+            </div></div>
+          <div class="card"><div class="lbl">Today's lift</div><div class="ex"><b>Bench press</b><span>4 × 6 @ 185 lb</span></div>
+            <div class="sets"><i class="done">✓</i><i class="done">✓</i><i class="now">3</i><i>4</i></div><div class="hint"><b>New PR</b> · last time 180 lb</div></div>
+          <div class="card"><div class="lbl">Quick add</div><div class="chips"><span>Greek yogurt</span><span>Chicken bowl</span><span>Shake</span><span class="plus">+</span></div></div>
+          <div class="water"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><span>5/8</span></div>
+          <nav class="tabs"><span class="on">Today</span><span>Train</span><span>Eat</span><span>Progress</span></nav>
+        </div></div>
+        <ul>
+          <li>A "last time" column beside every set so you know what to beat</li>
+          <li>Year-long heatmap of training and on-target days</li>
+          <li>PRs get a highlighter swipe animation</li>
+        </ul>
+      </article>
+    </div>
+    <p class="mood">You can also mix them, for example Iron's colors with Logbook's "last time" column.</p>
+  </section>
+
+  <section>
+    <div class="stack"><div class="eyebrow">Decision 2 · How you move around</div><h2>Three layouts</h2></div>
+    <div class="layouts">
+      <div class="lay"><div class="wf"><i style="height:54px"></i><i style="height:40px"></i><i style="height:28px"></i><div class="tabbar"><i class="on"></i><i></i><i></i><i></i></div></div>
+        <h3>Tabs</h3><p>Today · Train · Eat · Progress along the bottom. Familiar and predictable; what's in the mockups above.</p></div>
+      <div class="lay"><div class="wf">
+          <div class="tl"><span class="dot"></span><i style="height:22px;flex:1"></i></div>
+          <div class="tl"><span class="dot"></span><i style="height:34px;flex:1"></i></div>
+          <div class="tl"><span class="dot"></span><i style="height:22px;flex:1"></i></div>
+          <div class="tl"><span class="dot"></span><i style="height:28px;flex:1"></i></div>
+          <div class="tl"><span class="dot"></span><i style="height:22px;flex:1"></i></div></div>
+        <h3>Day timeline</h3><p>One scrolling feed of your day: breakfast, workout, lunch, water. Swipe left or right to change days. Simplest to use.</p></div>
+      <div class="lay"><div class="wf"><i style="height:70px"></i><i style="height:36px"></i><div class="fab">+</div></div>
+        <h3>Hub and big +</h3><p>A minimal dashboard and one large + button that asks "Food, set, water, or weight?" Fastest logging.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack"><div class="eyebrow">Decision 3 · What it does</div><h2>Feature menu</h2>
+      <p class="lede">I recommend starting with the core features and adding the rest once you've used the app for a couple of weeks.</p></div>
+    <div class="feat-wrap"><table class="feat">
+      <thead><tr><th>Feature</th><th>What it does</th><th>Tier</th></tr></thead>
+      <tbody>
+        <tr><td>Today screen</td><td>Calories, macros, today's workout and water in one view</td><td><span class="tag core">core</span></td></tr>
+        <tr><td>Workout logger</td><td>Templates (Push/Pull/Legs etc.), sets pre-filled from last session, rest timer</td><td><span class="tag core">core</span></td></tr>
+        <tr><td>Food logger</td><td>Search foods, recents and favorites, saved meals, "copy yesterday", rough-estimate quick add</td><td><span class="tag core">core</span></td></tr>
+        <tr><td>Goal setup</td><td>Calculates calorie and macro targets from your stats and goal (cut, maintain, bulk)</td><td><span class="tag core">core</span></td></tr>
+        <tr><td>Progress charts</td><td>Body weight trend line (smoothed so daily swings don't alarm you), lift history, weekly averages</td><td><span class="tag core">core</span></td></tr>
+        <tr><td>Forgiving streak</td><td>Rest days count, and one miss is fine; two in a row breaks it</td><td><span class="tag core">core</span></td></tr>
+        <tr><td>Backup and restore</td><td>Export all data to a file and import it on another device</td><td><span class="tag core">core</span></td></tr>
+        <tr><td>Barcode lookup</td><td>Scan or type a barcode and pull nutrition from Open Food Facts (free, no account)</td><td><span class="tag add">add-on</span></td></tr>
+        <tr><td>Auto progression</td><td>Suggests the next weight or reps when you hit all your sets</td><td><span class="tag add">add-on</span></td></tr>
+        <tr><td>Water tracker</td><td>Tap-to-fill glasses</td><td><span class="tag add">add-on</span></td></tr>
+        <tr><td>Weekly check-in</td><td>Sunday summary: what went well, next week's adjustment</td><td><span class="tag add">add-on</span></td></tr>
+        <tr><td>Progress photos</td><td>Side-by-side comparisons, stored only on your phone</td><td><span class="tag add">add-on</span></td></tr>
+        <tr><td>Cardio and steps</td><td>Log runs, walks and steps manually</td><td><span class="tag add">add-on</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="stack"><div class="eyebrow">How it gets built</div><h2>Build plan</h2></div>
+    <div class="stackgrid">
+      <div class="kv"><span>App type</span><p>Web app you install to your phone's home screen. Works offline, no app store.</p></div>
+      <div class="kv"><span>Hosting</span><p>Free on GitHub Pages, straight from your GitHub repo.</p></div>
+      <div class="kv"><span>Your data</span><p>Stays on your phone (IndexedDB). No account, no server, nothing sent anywhere.</p></div>
+      <div class="kv"><span>Code</span><p>Plain HTML, CSS and JavaScript with no build step, so it's easy to read and change.</p></div>
+    </div>
+    <div class="phases">
+      <div class="phase"><h3>Phase 1 · Core</h3><ul><li>Today screen, goal setup</li><li>Workout logger + rest timer</li><li>Food logger + quick add</li><li>Streak, backup</li></ul></div>
+      <div class="phase"><h3>Phase 2 · Smarter</h3><ul><li>Progress charts</li><li>Barcode lookup</li><li>Auto progression</li></ul></div>
+      <div class="phase"><h3>Phase 3 · Extras</h3><ul><li>Weekly check-in</li><li>Photos, cardio</li><li>Whatever you want after using it</li></ul></div>
+    </div>
+  </section>
+
+  <section class="decide">
+    <h2>What I need from you</h2>
+    <ol>
+      <li>Visual direction: A Iron, B Garden, C Logbook, or a mix</li>
+      <li>Layout: Tabs, Day timeline, or Hub and big +</li>
+      <li>Features: which to include in the first version</li>
+      <li>GitHub repo: public (free hosting on Pages) or private</li>
+    </ol>
+  </section>
+</div>
