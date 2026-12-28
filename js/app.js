@@ -66,6 +66,29 @@ document.querySelectorAll('#tabs a').forEach(a => a.insertAdjacentHTML('afterbeg
   document.body.classList.add('ready');
 })();
 
+// ---- Updates ----
+// When a new version has downloaded, show a bar with a Refresh button instead of
+// waiting for the app to be closed and reopened.
+function showUpdateBar() {
+  const bar = document.getElementById('update');
+  if (!bar || !bar.hidden) return;
+  bar.innerHTML = `<span>Daybook has an update.</span>
+    <button type="button" class="toast-act" id="update-go">Refresh</button>
+    <button type="button" class="update-x" id="update-x" aria-label="Dismiss">×</button>`;
+  bar.hidden = false;
+  document.body.classList.add('has-update');
+  document.getElementById('update-go').onclick = async () => { await flush(); location.reload(); };
+  document.getElementById('update-x').onclick = () => { bar.hidden = true; document.body.classList.remove('has-update'); };
+}
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const hadController = !!navigator.serviceWorker.controller;   // false on the very first install
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) showUpdateBar(); });
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js');
+      // Home-screen apps often resume instead of reloading, so check for a new version on every resume.
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    } catch { /* offline support is optional */ }
+  });
 }

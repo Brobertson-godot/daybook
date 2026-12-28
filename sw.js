@@ -1,5 +1,5 @@
 // Offline support: the app shell is cached; food lookups always go to the network.
-const VERSION = 'daybook-v1.1.0';
+const VERSION = 'daybook-v1.1.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/data.js', 'js/util.js', 'js/calc.js', 'js/ui.js', 'js/timer.js',
@@ -8,7 +8,10 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache so an update never stores stale files.
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

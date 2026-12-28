@@ -298,8 +298,20 @@ textarea { resize: vertical; }
   z-index: 60; background: var(--ink); color: var(--on-ink); padding: 10px 14px; border-radius: var(--r);
   display: flex; gap: 14px; align-items: center; font-size: 14.5px; width: max-content; max-width: calc(100% - 32px); box-shadow: 0 6px 22px var(--shadow);
 }
+#toast:not(.show) { visibility: hidden; transition: transform .25s ease, visibility 0s .25s; }
 #toast.show { transform: translate(-50%, 0); }
 .toast-act { background: none; border: 0; color: var(--hi); font-weight: 700; cursor: pointer; padding: 4px; flex: none; }
+#update {
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 61;
+  width: min(528px, calc(100% - 32px)); background: var(--ink); color: var(--on-ink); border-radius: var(--r);
+  padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 10px; font-size: 14.5px;
+  box-shadow: 0 6px 22px var(--shadow); border-bottom: 3px solid var(--hi); animation: drop .3s ease-out;
+}
+#update span { flex: 1; min-width: 0; }
+#update .toast-act { min-height: 36px; padding: 0 10px; }
+.update-x { background: none; border: 0; color: var(--on-ink); opacity: .7; font-size: 20px; width: 36px; height: 36px; cursor: pointer; flex: none; }
+body.has-update #toast { top: calc(env(safe-area-inset-top, 0px) + 72px); }
+@keyframes drop { from { transform: translate(-50%, -12px); } }
 
 @media (max-width: 370px) {
   .sg-hd, .sg-row { grid-template-columns: 22px minmax(40px, 1fr) 64px 50px 42px; gap: 6px; }
