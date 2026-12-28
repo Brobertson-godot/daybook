@@ -1,0 +1,196 @@
+<title>Daybook To-Do</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one notebook column on graph paper; each section is a ruled list of items with status stamps and size marks. */
+:root{
+  --paper:#FBFBF8; --grid:#E6ECF4; --ink:#1F3A5F; --ink2:#3D5A80; --muted:#66768C; --line:#C9D4E3; --card:rgba(255,255,255,.85);
+  --hi:#FFE45C; --hl-fg:#1F3A5F; --red:#B23A31; --test:#2F6B9A; --input:#8A5A00; --gap:#B23A31; --idea:#5B6B80;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif; --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#101722; --grid:#172130; --ink:#DCE5F2; --ink2:#B4C4DA; --muted:#8B9AB0; --line:#2A384C; --card:rgba(20,29,42,.9);
+  --hi:#E5C63A; --hl-fg:#101722; --red:#E36B61; --test:#7FB2E0; --input:#E2B45A; --gap:#E36B61; --idea:#9AA9BE; color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#101722; --grid:#172130; --ink:#DCE5F2; --ink2:#B4C4DA; --muted:#8B9AB0; --line:#2A384C; --card:rgba(20,29,42,.9);
+  --hi:#E5C63A; --hl-fg:#101722; --red:#E36B61; --test:#7FB2E0; --input:#E2B45A; --gap:#E36B61; --idea:#9AA9BE; color-scheme:dark}
+
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 72px;display:flex;flex-direction:column;gap:40px}
+h1,h2{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance;line-height:1.05}
+h1{font-style:italic;font-size:clamp(40px,9vw,58px)}
+h2{font-size:30px}
+p{margin:0}
+a{color:var(--test)}
+.eb{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hd{border-bottom:1.5px solid var(--ink);padding-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.lede{color:var(--ink2);max-width:62ch}
+.hl{background:linear-gradient(100deg,transparent 0 1%,var(--hi) 2% 98%,transparent 99%) no-repeat 0 60%/100% 78%;color:var(--hl-fg);padding:0 .2em}
+
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.count{border:1px solid var(--line);background:var(--card);padding:10px 12px;border-radius:3px;display:flex;flex-direction:column;gap:2px}
+.count b{font-family:var(--mono);font-weight:500;font-size:26px}
+.count span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{font:inherit;font-size:13.5px;font-weight:600;min-height:36px;padding:0 12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:3px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.filters button:focus-visible{outline:2px solid var(--test);outline-offset:2px}
+
+section{display:flex;flex-direction:column;gap:6px}
+.sec-hd{display:flex;flex-direction:column;gap:6px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:2px}
+.sec-hd p{color:var(--ink2);font-size:15px}
+ul{list-style:none;margin:0;padding:0}
+li.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 2px;border-bottom:1px solid var(--line)}
+li.item[hidden]{display:none}
+.item b{font-weight:600}
+.item p{grid-column:1/-1;color:var(--ink2);font-size:14.5px}
+.marks{display:flex;gap:6px;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap}
+.stamp{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border:1.5px solid currentColor;border-radius:2px;white-space:nowrap}
+.s-test{color:var(--test)} .s-input{color:var(--input)} .s-gap{color:var(--gap)} .s-idea{color:var(--idea)}
+.size{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:2px;padding:2px 6px;white-space:nowrap}
+.rec{grid-column:1/-1;font-family:var(--mono);font-size:11.5px;color:var(--hl-fg)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;color:var(--ink2);align-items:center}
+.done{border:1px dashed var(--ink);background:var(--card);border-radius:3px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.done ul{display:flex;flex-direction:column;gap:3px;padding-left:18px;list-style:disc}
+@media (prefers-reduced-motion:no-preference){.filters button{transition:background .15s}}
+</style>
+
+<div class="wrap">
+  <header class="hd">
+    <div class="eb">Daybook · version 1.2.0 · Dec 28, 2026</div>
+    <h1>What's left to do</h1>
+    <p class="lede">Everything that's built but unproven, waiting on you, rough around the edges, or still an idea. Items marked <span class="hl">next up</span> are the ones I'd tackle first.</p>
+  </header>
+
+  <div class="counts" aria-label="Totals">
+    <div class="count"><b id="c-test">0</b><span>Test on phone</span></div>
+    <div class="count"><b id="c-input">0</b><span>Needs you</span></div>
+    <div class="count"><b id="c-gap">0</b><span>Known gaps</span></div>
+    <div class="count"><b id="c-idea">0</b><span>Ideas</span></div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Show">
+    <button type="button" id="f-all" data-f="all" aria-pressed="true">Everything</button>
+    <button type="button" id="f-next" data-f="next" aria-pressed="false">Next up</button>
+    <button type="button" id="f-test" data-f="test" aria-pressed="false">Test on phone</button>
+    <button type="button" id="f-input" data-f="input" aria-pressed="false">Needs you</button>
+    <button type="button" id="f-gap" data-f="gap" aria-pressed="false">Gaps</button>
+    <button type="button" id="f-idea" data-f="idea" aria-pressed="false">Ideas</button>
+  </div>
+  <div class="legend"><span>Size:</span><span class="size">S</span> an hour or less <span class="size">M</span> a session <span class="size">L</span> a few sessions</div>
+
+  <section>
+    <div class="sec-hd"><h2>Built, but not proven on your phone</h2><p>These work in my test browser. Real iPhone, real files and real keys may behave differently.</p></div>
+    <ul>
+      <li class="item" data-k="test" data-next="1"><b>Barcode scanner after the focus fixes</b><span class="marks"><span class="stamp s-test">Test</span><span class="size">S</span></span>
+        <p>Tap to refocus, zoom slider, lens switch and the light button on your iPhone. Try MET-Rx bars and BodyArmor again.</p><span class="rec">next up</span></li>
+      <li class="item" data-k="test" data-next="1"><b>Swim logging at the pool</b><span class="marks"><span class="stamp s-test">Test</span><span class="size">S</span></span>
+        <p>Typing times like 48 or 1.05 with wet hands, the underwater lock, and whether the screen stays on poolside.</p><span class="rec">next up</span></li>
+      <li class="item" data-k="test"><b>Videos inside the home-screen app</b><span class="marks"><span class="stamp s-test">Test</span><span class="size">S</span></span>
+        <p>YouTube embeds can act differently in iPhone home-screen apps (full-screen, background audio).</p></li>
+      <li class="item" data-k="test"><b>The update bar</b><span class="marks"><span class="stamp s-test">Test</span><span class="size">S</span></span>
+        <p>Confirm "Daybook has an update" appears after a push and Refresh loads the new version.</p></li>
+      <li class="item" data-k="test"><b>Dark mode on the phone</b><span class="marks"><span class="stamp s-test">Test</span><span class="size">S</span></span>
+        <p>Every new screen has dark colors, but I've only looked at them in light mode.</p></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-hd"><h2>Waiting on you</h2><p>Things only you can get or decide.</p></div>
+    <ul>
+      <li class="item" data-k="input" data-next="1"><b>Confirm IFT minimums with your recruiter</b><span class="marks"><span class="stamp s-input">Needs you</span><span class="size">S</span></span>
+        <p>Sources disagree (run 10:10 vs 10:20, calisthenics timed 1 or 2 minutes, allowed strokes for the 500 m). Then use Progress → Edit standards.</p><span class="rec">next up</span></li>
+      <li class="item" data-k="input" data-next="1"><b>Import your real Fitbit export</b><span class="marks"><span class="stamp s-input">Needs you</span><span class="size">S</span></span>
+        <p>I built the import from the documented file layout. If it says nothing was found, tell me which files your Takeout zip has.</p><span class="rec">next up</span></li>
+      <li class="item" data-k="input"><b>YouTube API key</b><span class="marks"><span class="stamp s-input">Needs you</span><span class="size">S</span></span>
+        <p>Only needed for searching inside the app. Steps are in Settings → YouTube search.</p></li>
+      <li class="item" data-k="input"><b>USDA food key</b><span class="marks"><span class="stamp s-input">Needs you</span><span class="size">S</span></span>
+        <p>Optional. Raises barcode lookups from about 30 an hour to 1,000.</p></li>
+      <li class="item" data-k="input"><b>Your IFT test date</b><span class="marks"><span class="stamp s-input">Needs you</span><span class="size">S</span></span>
+        <p>Turns on the countdown on Today. Progress → Test date.</p></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-hd"><h2>Known gaps in what's built</h2><p>Rough edges I know about.</p></div>
+    <ul>
+      <li class="item" data-k="gap" data-next="1"><b>The plan suggests a lighter day but never swaps it</b><span class="marks"><span class="stamp s-gap">Gap</span><span class="size">M</span></span>
+        <p>After a hard streak, Today offers a recovery video. It could swap the day's session to a lighter version automatically, with an undo.</p><span class="rec">next up</span></li>
+      <li class="item" data-k="gap"><b>Swim results don't feed the IFT tracker</b><span class="marks"><span class="stamp s-gap">Gap</span><span class="size">S</span></span>
+        <p>A 550-yard sidestroke swim could offer to save as a 500 m test result, like the 1.5-mile run does.</p></li>
+      <li class="item" data-k="gap"><b>Finished swims and workouts can't be edited</b><span class="marks"><span class="stamp s-gap">Gap</span><span class="size">M</span></span>
+        <p>You can delete them, but not fix a wrong time or weight afterwards.</p></li>
+      <li class="item" data-k="gap"><b>Weekly check-in ignores effort and sleep</b><span class="marks"><span class="stamp s-gap">Gap</span><span class="size">S</span></span>
+        <p>It looks at calories and weight only. It could also flag a high training load or short sleep from Fitbit.</p></li>
+      <li class="item" data-k="gap"><b>Backups are manual</b><span class="marks"><span class="stamp s-gap">Gap</span><span class="size">S</span></span>
+        <p>Data lives only on your phone. A reminder after 2 weeks without a backup would protect it.</p></li>
+      <li class="item" data-k="gap"><b>Run distance unit follows the weight unit</b><span class="marks"><span class="stamp s-gap">Gap</span><span class="size">S</span></span>
+        <p>Pounds means miles and kilograms means km. It should be its own setting.</p></li>
+      <li class="item" data-k="gap"><b>Newer Fitbit export formats</b><span class="marks"><span class="stamp s-gap">Gap</span><span class="size">M</span></span>
+        <p>Google's newer Takeout uses CSV files in other folders. Only the classic JSON layout is read today, and very large zips may be slow on a phone.</p></li>
+      <li class="item" data-k="gap"><b>No accessibility pass yet</b><span class="marks"><span class="stamp s-gap">Gap</span><span class="size">M</span></span>
+        <p>VoiceOver labels, contrast and text sizes haven't been reviewed across the new screens.</p></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-hd"><h2>Ideas not built yet</h2><p>From the option pages you skipped, plus new ones for Pararescue prep.</p></div>
+    <ul>
+      <li class="item" data-k="idea" data-next="1"><b>Mock IFT mode</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">M</span></span>
+        <p>A guided test day: events in order, rest timers between them, 1- or 2-minute rep timers with a big tap counter for push-ups and sit-ups, results saved straight to the tracker.</p><span class="rec">next up</span></li>
+      <li class="item" data-k="idea"><b>Ruck log</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">S</span></span>
+        <p>Distance, pack weight and time for weighted walks, which show up in Special Warfare training.</p></li>
+      <li class="item" data-k="idea"><b>Swim coach: CSS test and paces</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">M</span></span>
+        <p>A 400 and 200 time trial that sets your interval send-offs, plus a finswimming and dryland set library.</p></li>
+      <li class="item" data-k="idea"><b>Poolside pace clock</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">S</span></span>
+        <p>A huge, high-contrast send-off clock for the current set, readable from the water.</p></li>
+      <li class="item" data-k="idea"><b>Water-confidence checklist</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">S</span></span>
+        <p>Treading, bobbing, drownproofing skills logged as supervised practice only, never as a breath-hold challenge.</p></li>
+      <li class="item" data-k="idea"><b>Edit Today screen</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">M</span></span>
+        <p>Turn Today's cards on or off and reorder them. Skipped in round two; it's part of the redesign options.</p></li>
+      <li class="item" data-k="idea"><b>Recovery-aware plan</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">M</span></span>
+        <p>A resting heart rate 5+ bpm above your usual, or short sleep from Fitbit, suggests an easier day.</p></li>
+      <li class="item" data-k="idea"><b>Recipe builder</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">M</span></span>
+        <p>Combine ingredients into a recipe with servings, so meal prep logs in one tap.</p></li>
+      <li class="item" data-k="idea"><b>Water tracker</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">S</span></span>
+        <p>Tap-to-fill glasses. Skipped in round one.</p></li>
+      <li class="item" data-k="idea"><b>Progress photos</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">M</span></span>
+        <p>Side-by-side comparisons stored only on your phone.</p></li>
+      <li class="item" data-k="idea"><b>Plate calculator</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">S</span></span>
+        <p>Tap a weight to see which plates go on each side of the bar.</p></li>
+      <li class="item" data-k="idea"><b>Daily Fitbit numbers by hand</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">S</span></span>
+        <p>A 10-second card for steps, sleep and resting heart rate between exports.</p></li>
+      <li class="item" data-k="idea"><b>Live Google Health sync</b><span class="marks"><span class="stamp s-idea">Idea</span><span class="size">L</span></span>
+        <p>Blocked for now: Google requires a privacy review and is limiting new projects. Worth revisiting later in 2027.</p></li>
+    </ul>
+  </section>
+
+  <div class="done">
+    <b>Already done</b>
+    <ul>
+      <li>1.0: Today, workout and food logging, goals, streak, progress charts, backup, barcode lookup, auto progression, weekly check-in</li>
+      <li>1.1: USDA barcode fallback, remembered custom products, tap to refocus, zoom and lens, update bar</li>
+      <li>1.2: PJ weekly plan, effort ratings, set-by-set swim log, runs, IFT tracker, video library and search, Fitbit import</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  const items = [...document.querySelectorAll('li.item')];
+  ['test', 'input', 'gap', 'idea'].forEach(k => { document.getElementById('c-' + k).textContent = items.filter(i => i.dataset.k === k).length; });
+  const btns = [...document.querySelectorAll('.filters button')];
+  const apply = f => {
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+    items.forEach(i => { i.hidden = !(f === 'all' || (f === 'next' ? i.dataset.next === '1' : i.dataset.k === f)); });
+    document.querySelectorAll('section').forEach(s => { s.hidden = ![...s.querySelectorAll('li.item')].some(i => !i.hidden); });
+    try { localStorage.setItem('daybook-todo-filter', f); } catch (e) {}
+  };
+  btns.forEach(b => b.addEventListener('click', () => apply(b.dataset.f)));
+  let saved = 'all'; try { saved = localStorage.getItem('daybook-todo-filter') || 'all'; } catch (e) {}
+  apply(btns.some(b => b.dataset.f === saved) ? saved : 'all');
+})();
+</script>
