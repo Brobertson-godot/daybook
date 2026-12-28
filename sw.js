@@ -1,5 +1,5 @@
 // Offline support: the app shell is cached; food lookups always go to the network.
-const VERSION = 'daybook-v1.0.1';
+const VERSION = 'daybook-v1.1.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/data.js', 'js/util.js', 'js/calc.js', 'js/ui.js', 'js/timer.js',
@@ -20,6 +20,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (location.hostname === 'localhost') return;                 // always fresh files while developing
   const url = new URL(req.url);
   if (url.hostname.endsWith('openfoodfacts.org')) return;       // live data, never cached
 

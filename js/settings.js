@@ -5,7 +5,7 @@ import { targetsFromProfile, weightSeries } from './calc.js';
 import { ACTIVITY, GOALS } from './data.js';
 import { openSheet, closeSheet, setSheet, toast, bus } from './ui.js';
 
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 const REPO_URL = 'https://github.com/Brobertson-godot/daybook';
 
 const goalsHint = g => `Protein, carbs and fat add up to ${n0(g.p * 4 + g.c * 4 + g.f * 9)} kcal.`;
@@ -37,6 +37,12 @@ export function render() {
     <div class="lbl">Training</div>
     <label class="field"><span>Rest timer (seconds)</span><input class="input" id="set-rest" type="number" inputmode="numeric" min="15" step="15" value="${s.rest}" data-change="set-rest"></label>
     <label class="check-row"><input type="checkbox" id="set-autoprog" data-change="set-autoprog" ${s.autoProg !== false ? 'checked' : ''}> Suggest more weight when I hit every set</label>
+  </section>
+
+  <section class="panel form">
+    <div class="lbl">Barcode lookups</div>
+    <p class="small">Scans check Open Food Facts first, then the USDA branded-foods database. The USDA part uses a shared demo key that allows only about 30 lookups an hour. A free personal key allows 1,000: sign up at <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener">fdc.nal.usda.gov</a>, then paste the key from the email here.</p>
+    <label class="field"><span>USDA API key (optional)</span><input class="input" id="set-fdc-key" type="text" autocomplete="off" spellcheck="false" placeholder="Using the demo key" value="${s.fdcKey || ''}" data-change="set-fdc-key"></label>
   </section>
 
   <section class="panel form">
@@ -167,6 +173,7 @@ export const actions = {
   'set-unit': el => { setUnit(el.dataset.u); bus.render(); },
   'set-rest': el => { state.settings.rest = Math.max(15, +el.value || 90); save(); },
   'set-autoprog': el => { state.settings.autoProg = el.checked; save(); },
+  'set-fdc-key': el => { state.settings.fdcKey = el.value.trim().replace(/[^\w-]/g, ''); save(); toast(state.settings.fdcKey ? 'USDA key saved' : 'Using the demo key'); },
   'export': exportBackup,
   'import-file': async el => {
     const file = el.files?.[0]; if (!file) return;

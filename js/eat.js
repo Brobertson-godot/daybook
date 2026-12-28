@@ -4,7 +4,7 @@ import { uid, today, addDays, esc, fmtDate, n0, n1, fmtQty, foodKey } from './ut
 import { dayEntries, totals, recentFoods } from './calc.js';
 import { MEALS, STARTER_FOODS } from './data.js';
 import { openSheet, closeSheet, setSheet, toast, bus } from './ui.js';
-import { lookupBarcode, searchOnline, startScanner } from './food-api.js';
+import { lookupBarcode, searchOnline, createScanner, sameCode } from './food-api.js';
 
 let viewDate = null;                       // null = today
 const vd = () => viewDate || today();
@@ -154,32 +154,69 @@ function upsertFood(f, patch) {
 }
 
 // ---------- Barcode ----------
-let stopScan = null;
+let scanner = null, scanToken = 0, torchOn = false;
+const scanStatus = msg => { const s = document.getElementById('scan-status'); if (s) s.innerHTML = msg; };
+const SCAN_TIP = 'Line the barcode up in the box, about 6–8 inches away. <b>Tap the picture to refocus.</b>';
+
 function openScanner() {
+  const token = ++scanToken;
+  torchOn = false;
   openSheet(`<div class="sheet-hd"><h2>Scan barcode</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">×</button></div>
-    <div class="scanner"><video id="scan-video" playsinline muted></video></div>
+    <div class="scanner" data-act="scan-tap" aria-label="Camera. Tap to refocus.">
+      <video id="scan-video" playsinline muted></video>
+      <div class="scan-guide" aria-hidden="true"></div>
+      <div class="focus-ring" id="focus-ring" aria-hidden="true" hidden></div>
+    </div>
+    <div class="scan-tools">
+      <label class="zoom" id="zoom-wrap" hidden><span>Zoom</span><input type="range" id="scan-zoom" data-input="scan-zoom" aria-label="Zoom"></label>
+      <button type="button" class="btn sm" id="torch-btn" data-act="scan-torch" hidden>Light</button>
+      <button type="button" class="btn sm" id="lens-btn" data-act="scan-lens" hidden>Switch lens</button>
+    </div>
     <p class="small muted" id="scan-status">Starting camera…</p>
     <form data-submit="scan-lookup" class="inline-form"><input class="input" id="bc" name="bc" inputmode="numeric" placeholder="Or type the barcode number" autocomplete="off"><button class="btn primary" type="submit">Look up</button></form>`,
-    { onClose: () => { stopScan?.(); stopScan = null; } });
+    { onClose: () => { scanToken++; scanner?.stop(); scanner = null; } });
   const video = document.getElementById('scan-video');
-  startScanner(video, code => lookup(code))
-    .then(stop => { stopScan = stop; const s = document.getElementById('scan-status'); if (s) s.textContent = 'Point the camera at the barcode.'; })
-    .catch(() => { const s = document.getElementById('scan-status'); if (s) s.textContent = 'Camera not available here. Type the number under the barcode instead.'; });
+  createScanner(video, code => lookup(code))
+    .then(s => {
+      if (token !== scanToken) { s.stop(); return; }
+      scanner = s;
+      setupScanTools();
+      scanStatus(SCAN_TIP);
+    })
+    .catch(() => scanStatus('The camera is not available. Type the number printed under the barcode instead.'));
 }
-async function lookup(code) {
-  code = String(code).replace(/\D/g, '');
+
+function setupScanTools() {
+  const c = scanner.caps();
+  if (c.zoom && c.zoom.max > c.zoom.min) {
+    const z = document.getElementById('scan-zoom');
+    z.min = c.zoom.min; z.max = Math.min(c.zoom.max, 6); z.step = c.zoom.step || 0.1;
+    z.value = videoZoom() || c.zoom.min;
+    document.getElementById('zoom-wrap').hidden = false;
+  }
+  if (c.torch) document.getElementById('torch-btn').hidden = false;
+  if (scanner.lensCount() > 1) document.getElementById('lens-btn').hidden = false;
+}
+const videoZoom = () => { try { return document.getElementById('scan-video').srcObject?.getVideoTracks()[0].getSettings().zoom; } catch { return null; } };
+
+async function lookup(raw) {
+  const code = String(raw).replace(/\D/g, '');
   if (!code) return;
-  stopScan?.(); stopScan = null;
-  const status = document.getElementById('scan-status');
-  const cached = state.foods.find(f => f.barcode === code);
+  scanner?.stop(); scanner = null;
+  const cached = state.foods.find(f => f.barcode && sameCode(code, f.barcode));
   if (cached) return showFound(cached);
-  if (status) status.textContent = `Looking up ${code}…`;
+  scanStatus(`Looking up ${esc(code)}…`);
   try {
-    const f = await lookupBarcode(code);
-    if (f) return showFound(f);
-    if (status) status.innerHTML = `${esc(code)} isn't in Open Food Facts yet. <button class="link" data-act="custom-food" data-barcode="${esc(code)}">Add it as a custom food</button>`;
+    const res = await lookupBarcode(code, { fdcKey: state.settings.fdcKey });
+    if (res?.food) return showFound(res.food);
+    const flat = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const p = res?.partial;
+    const name = !p ? '' : (p.brand && !flat(p.name).includes(flat(p.brand))) ? `${p.brand} ${p.name}` : p.name;
+    openCustom(code, name, res?.partial
+      ? `Found <b>${esc(name)}</b>, but no database has its nutrition facts yet. Copy them from the label once and Daybook will remember this barcode.`
+      : `No database has barcode ${esc(code)} yet. Copy the nutrition facts from the label once and Daybook will remember it.`);
   } catch {
-    if (status) status.textContent = 'Could not reach Open Food Facts. Check your connection and try again.';
+    scanStatus('Could not reach the food databases. Check your connection and try again.');
   }
 }
 function showFound(f) {
@@ -190,10 +227,11 @@ function showFound(f) {
 }
 
 // ---------- Custom food and rough estimate ----------
-function openCustom(barcode = '') {
-  openSheet(`<div class="sheet-hd"><h2>Custom food</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">×</button></div>
+function openCustom(barcode = '', name = '', note = '') {
+  openSheet(`<div class="sheet-hd"><h2>${barcode ? 'New product' : 'Custom food'}</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">×</button></div>
+  ${note ? `<p class="nudge">${note}</p>` : ''}
   <form data-submit="save-custom" class="form">
-    <label class="field"><span>Name</span><input class="input" name="name" required autocomplete="off" value="${esc(ctx.q)}"></label>
+    <label class="field"><span>Name</span><input class="input" name="name" required autocomplete="off" value="${esc(name || ctx.q)}"></label>
     <label class="field"><span>Serving</span><input class="input" name="serving" placeholder="1 bowl, 100 g, 1 bar…" value="1 serving"></label>
     <div class="grid4">
       <label class="field"><span>kcal</span><input class="input" name="kcal" type="number" inputmode="decimal" step="any" required></label>
@@ -268,6 +306,24 @@ export const actions = {
   },
   'scan': openScanner,
   'scan-lookup': form => lookup(form.bc.value),
+  'scan-tap': async (el, e) => {
+    if (!scanner) return;
+    const r = el.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    const ring = document.getElementById('focus-ring');
+    if (ring) { ring.hidden = false; ring.style.left = `${x * 100}%`; ring.style.top = `${y * 100}%`; ring.classList.remove('pulse'); void ring.offsetWidth; ring.classList.add('pulse'); }
+    const how = await scanner.focusAt(x, y);
+    scanStatus(how === 'focus' ? 'Focusing…' : 'Refocusing…');
+    setTimeout(() => { if (scanner) scanStatus(SCAN_TIP); if (ring) ring.hidden = true; }, 1600);
+  },
+  'scan-zoom': el => scanner?.setZoom(+el.value),
+  'scan-torch': async el => { if (!scanner) return; torchOn = !torchOn; const ok = await scanner.setTorch(torchOn); el.setAttribute('aria-pressed', String(ok && torchOn)); },
+  'scan-lens': async () => {
+    if (!scanner) return;
+    scanStatus('Switching lens…');
+    await scanner.switchLens();
+    scanStatus(`${esc(scanner.lensName() || 'Camera switched')}. ${SCAN_TIP}`);
+  },
   'custom-food': el => openCustom(el.dataset.barcode || ''),
   'save-custom': form => {
     const fd = new FormData(form);
@@ -276,7 +332,7 @@ export const actions = {
     state.foods.push(food);
     if (fd.get('lognow')) logFood(food, 1, ctx.meal, ctx.date || dateForAdd());
     save(); closeSheet(); bus.render();
-    toast(fd.get('lognow') ? `Saved and added ${food.name}` : `Saved ${food.name}`);
+    toast(food.barcode ? `Saved ${food.name}. Scanning it next time fills this in.` : fd.get('lognow') ? `Saved and added ${food.name}` : `Saved ${food.name}`);
   },
   'rough-estimate': el => openRough(el.dataset.meal || mealForNow(), ctx.date && document.querySelector('.sheet') ? ctx.date : dateForAdd()),
   'save-rough': form => {

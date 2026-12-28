@@ -10,7 +10,8 @@ A training and food log that lives on your phone. Ink on graph paper, a yellow h
 - **Train**: workout templates (Push, Pull, Legs, Full body to start; edit or add your own), a "last time" column beside every set, a rest timer that vibrates and beeps, PR detection, and history.
 - **Auto progression**: hit every target set and rep, and the next session suggests more weight (or one more rep for bodyweight moves).
 - **Eat**: food diary by meal, search across built-in and your own foods, favorites, saved meals, "copy yesterday", and a rough-estimate quick add for days you lose track.
-- **Barcode lookup**: scan or type a barcode and pull nutrition from [Open Food Facts](https://world.openfoodfacts.org), a free public database. Scanned products are saved for offline re-use.
+- **Barcode lookup**: scan or type a barcode. Daybook checks [Open Food Facts](https://world.openfoodfacts.org), then the [USDA branded-foods database](https://fdc.nal.usda.gov), which covers far more US products. If neither has the nutrition facts, you copy them from the label once and Daybook remembers that barcode from then on. Tap the camera picture to refocus; zoom, light and lens buttons appear when your phone's browser supports them.
+  - The USDA lookup uses a shared demo key (about 30 lookups an hour). A free personal key from [fdc.nal.usda.gov/api-key-signup](https://fdc.nal.usda.gov/api-key-signup) raises that to 1,000; paste it in Settings.
 - **Progress**: body-weight trend line (smoothed so daily water swings don't mislead you), weekly averages, estimated one-rep max per lift, and a year heatmap.
 - **Weekly check-in**: a summary of the last 7 days and a suggested calorie adjustment based on your goal and weight trend.
 - **Forgiving streak**: planned rest days count, and one missed day doesn't reset you. Two in a row does.

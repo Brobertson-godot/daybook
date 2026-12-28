@@ -153,7 +153,19 @@ p { margin: 0; }
 .stepper { display: flex; align-items: center; gap: 8px; }
 .stepper button { width: 44px; height: 44px; border: 1.5px solid var(--ink); background: transparent; border-radius: var(--r); font-size: 22px; cursor: pointer; color: var(--ink); flex: none; }
 .stepper .input { width: 96px; text-align: center; font-family: var(--mono); }
-.scanner video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #000; border-radius: var(--r); display: block; }
+.scanner { position: relative; border-radius: var(--r); overflow: hidden; background: #000; cursor: crosshair; touch-action: manipulation; }
+.scanner video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.scan-guide { position: absolute; left: 7%; right: 7%; top: 30%; bottom: 30%; border: 2px solid #FFE45C; border-radius: 4px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .32); pointer-events: none; }
+.scan-guide::after { content: ""; position: absolute; left: 4%; right: 4%; top: 50%; height: 2px; background: rgba(255, 228, 92, .8); animation: scanline 1.6s ease-in-out infinite alternate; }
+@keyframes scanline { from { transform: translateY(-260%); } to { transform: translateY(260%); } }
+.focus-ring { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 2px solid #FFE45C; border-radius: 50%; pointer-events: none; }
+.focus-ring.pulse { animation: focuspulse .9s ease-out; }
+@keyframes focuspulse { from { transform: scale(1.6); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1); opacity: .9; } }
+.scan-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.scan-tools:not(:has(> :not([hidden]))) { display: none; }
+.zoom { display: flex; align-items: center; gap: 8px; flex: 1 1 180px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.zoom input { flex: 1; accent-color: var(--ink); min-height: 32px; }
+#torch-btn[aria-pressed="true"] { background: var(--hi); color: var(--hl-fg); border-color: var(--hi); }
 
 /* ---- Train ---- */
 .tpl-list { display: flex; flex-direction: column; gap: 12px; }
